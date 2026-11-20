@@ -29,4 +29,9 @@ class Project extends Model
     {
         return $this->hasMany(Conversation::class);
     }
+
+    public function datasets()
+    {
+        return $this->hasMany(EvaluationDataset::class);
+    }
 }

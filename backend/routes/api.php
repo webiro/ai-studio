@@ -3,7 +3,9 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\EvaluationController;
 use App\Http\Controllers\Api\V1\DocumentController;
+use App\Http\Controllers\Api\V1\ProjectTransferController;
 use App\Http\Controllers\Api\V1\QueueController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\ProviderController;
@@ -44,6 +46,17 @@ Route::prefix('v1')->group(function () {
         // Chat (RAG)
         Route::post('/projects/{project}/chat', [ChatController::class, 'ask']);
         Route::get('/projects/{project}/conversations', [ChatController::class, 'conversations']);
+
+        // Evaluation
+        Route::get('/projects/{project}/evaluation/datasets', [EvaluationController::class, 'indexDatasets']);
+        Route::post('/projects/{project}/evaluation/datasets', [EvaluationController::class, 'storeDataset']);
+        Route::get('/projects/{project}/evaluation/runs', [EvaluationController::class, 'runs']);
+        Route::post('/projects/{project}/evaluation/datasets/{dataset}/run', [EvaluationController::class, 'run']);
+
+        // Export / Import
+        Route::post('/projects/{project}/export', [ProjectTransferController::class, 'export']);
+        Route::post('/projects/import', [ProjectTransferController::class, 'import']);
+        Route::get('/exports/{file}', [ProjectTransferController::class, 'download']);
 
         // Queue
         Route::get('/system/queue', [QueueController::class, 'index']);
