@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\DocumentController;
+use App\Http\Controllers\Api\V1\QueueController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\ProviderController;
 use App\Http\Controllers\Api\V1\SettingsController;
@@ -24,6 +27,31 @@ Route::prefix('v1')->group(function () {
             Route::post('/projects', [ProjectController::class, 'store']);
             Route::put('/projects/{project}', [ProjectController::class, 'update']);
             Route::delete('/projects/{project}', [ProjectController::class, 'destroy']);
+        });
+
+        // Documents
+        Route::get('/projects/{project}/documents', [DocumentController::class, 'index']);
+        Route::get('/projects/{project}/documents/{document}', [DocumentController::class, 'show']);
+        Route::get('/projects/{project}/documents/{document}/chunks', [DocumentController::class, 'chunks']);
+        Route::get('/projects/{project}/documents/{document}/download', [DocumentController::class, 'download']);
+        Route::middleware('admin')->group(function () {
+            Route::post('/projects/{project}/documents', [DocumentController::class, 'store']);
+            Route::delete('/projects/{project}/documents/{document}', [DocumentController::class, 'destroy']);
+            Route::post('/projects/{project}/documents/{document}/reprocess', [DocumentController::class, 'reprocess']);
+            Route::post('/projects/{project}/documents/{document}/retry', [DocumentController::class, 'retry']);
+        });
+
+        // Chat (RAG)
+        Route::post('/projects/{project}/chat', [ChatController::class, 'ask']);
+        Route::get('/projects/{project}/conversations', [ChatController::class, 'conversations']);
+
+        // Queue
+        Route::get('/system/queue', [QueueController::class, 'index']);
+        Route::middleware('admin')->group(function () {
+            Route::post('/system/queue/pause', [QueueController::class, 'pause']);
+            Route::post('/system/queue/resume', [QueueController::class, 'resume']);
+            Route::post('/system/queue/{id}/retry', [QueueController::class, 'retry']);
+            Route::post('/system/queue/{id}/forget', [QueueController::class, 'forget']);
         });
 
         // Technical settings (admin only)

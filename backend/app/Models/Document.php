@@ -12,12 +12,13 @@ class Document extends Model
     protected $fillable = [
         'project_id', 'original_name', 'disk_path', 'mime_type', 'file_ext',
         'file_size', 'sha256', 'status', 'version', 'page_count', 'chunk_count',
-        'error', 'tags',
+        'error', 'tags', 'pipeline', 'embedding_model',
     ];
 
     protected $casts = [
         'error' => 'array',
         'tags' => 'array',
+        'pipeline' => 'array',
     ];
 
     public function project()
