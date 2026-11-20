@@ -28,6 +28,7 @@ async function request<T>(path: string, options: RequestInit = {}, body?: Body):
     Accept: 'application/json',
     ...(options.headers as Record<string, string>),
   }
+  if (token) headers.Authorization = `Bearer ${token}`
   let payload = body
   if (payload && typeof payload !== 'string' && !(payload instanceof FormData)) {
     headers['Content-Type'] = 'application/json'
