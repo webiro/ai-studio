@@ -1,0 +1,22 @@
+# Dev overlay: exposes backend (hot reload via mounted volume) for development.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+services:
+  backend:
+    environment:
+      APP_ENV: local
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - ./backend:/var/www/html
+      - app_storage:/var/www/html/storage/app
+
+  processing:
+    ports:
+      - "127.0.0.1:8100:8100"   # dev-only debugging; keep bound to localhost
+    volumes:
+      - ./processing:/srv/app
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8100", "--reload"]
+
+  nginx:
+    ports: !override
+      - "${PANEL_BIND:-127.0.0.1}:${PANEL_PORT:-8080}:80"
