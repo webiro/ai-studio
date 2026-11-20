@@ -10,6 +10,7 @@ import Documents from '@/pages/Documents'
 import Chat from '@/pages/Chat'
 import Providers from '@/pages/Providers'
 import TechnicalSettings from '@/pages/TechnicalSettings'
+import Evaluation from '@/pages/Evaluation'
 import { type ReactNode } from 'react'
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -30,6 +31,7 @@ export default function App() {
               <Route path="/documents" element={<Documents />} />
               <Route path="/chat" element={<Chat />} />
               <Route path="/providers" element={<Providers />} />
+              <Route path="/evaluation" element={<Evaluation />} />
               <Route path="/settings" element={<TechnicalSettings />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

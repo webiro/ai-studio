@@ -1,6 +1,6 @@
 export default {
   app: { name: 'AI Studio', tagline: 'پلتفرم دستیارهای هوشمند وبیرو' },
-  nav: { dashboard: 'داشبورد', projects: 'پروژه‌ها', documents: 'اسناد', chat: 'تست چت', evaluation: 'ارزیابی', settings: 'تنظیمات فنی', providers: 'هوش مصنوعی (Provider)', services: 'سرویس‌ها', logout: 'خروج' },
+  nav: { dashboard: 'داشبورد', projects: 'پروژه‌ها', documents: 'اسناد', chat: 'تست چت', evaluation: 'ارزیابی', settings: 'تنظیمات فنی', providers: 'هوش مصنوعی (Provider)', services: 'سرویس‌ها', queue: 'صف پردازش', logout: 'خروج' },
   auth: { login: 'ورود', email: 'ایمیل', password: 'رمز عبور', loginFailed: 'اطلاعات ورود صحیح نیست', welcome: 'خوش آمدید', subtitle: 'برای ادامه وارد شوید' },
   dashboard: {
     title: 'داشبورد', projects: 'پروژه‌ها', activeProjects: 'پروژه‌های فعال', documents: 'اسناد', indexed: 'پردازش‌شده', pending: 'در صف', failed: 'ناموفق', chunks: 'چانک‌ها',
@@ -12,6 +12,12 @@ export default {
     title: 'مدیریت پروژه‌ها', new: 'پروژه جدید', name: 'نام پروژه', description: 'توضیحات', slug: 'شناسه', status: 'وضعیت', docsCount: 'اسناد', created: 'ایجاد', actions: 'عملیات',
     edit: 'ویرایش', delete: 'حذف', deleteConfirm: 'با حذف پروژه «{{name}}» همه اسناد و تنظیمات آن حذف می‌شود. مطمئنید؟',
     active: 'فعال', inactive: 'غیرفعال', empty: 'هنوز پروژه‌ای نساخته‌اید', search: 'جستجوی پروژه…', saved: 'ذخیره شد', deleted: 'حذف شد',
+    export: 'خروجی (Export)', import: 'ورودی (Import)', exporting: 'در حال ساخت خروجی…', download: 'دانلود فایل خروجی',
+  },
+  evaluation: {
+    title: 'ارزیابی بازیابی', newDataset: 'مجموعه آزمایشی جدید', datasetName: 'نام مجموعه', items: 'پرسش‌ها', question: 'سؤال', expectedDoc: 'شناسه سند مرجع',
+    run: 'اجرای ارزیابی', running: 'در حال اجرا…', recall: 'Recall@K', precision: 'Precision@K', mrr: 'MRR', hit: 'Hit Rate', latency: 'میانگین تأخیر', runs: 'نتایج اجراها',
+    empty: 'مجموعه‌ای تعریف نشده', noRuns: 'هنوز ارزیابی اجرا نشده', selectProject: 'انتخاب پروژه',
   },
   settings: {
     title: 'تنظیمات فنی', resources: 'منابع سخت‌افزاری', processing: 'پردازش اسناد', chunking: 'چانکینگ', embedding: 'Embedding', rag: 'RAG',

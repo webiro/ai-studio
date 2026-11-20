@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { LayoutDashboard, FolderKanban, FileText, MessageSquare, Settings2, Bot, LogOut, Moon, Sun, Languages } from 'lucide-react'
+import { LayoutDashboard, FolderKanban, FileText, MessageSquare, FlaskConical, Settings2, Bot, LogOut, Moon, Sun, Languages } from 'lucide-react'
 import { useAuth } from '@/stores/AuthContext'
 import { useTheme } from '@/stores/ThemeContext'
 import i18n from '@/i18n'
@@ -12,6 +12,7 @@ const items = [
   { to: '/projects', key: 'nav.projects', icon: FolderKanban },
   { to: '/documents', key: 'nav.documents', icon: FileText },
   { to: '/chat', key: 'nav.chat', icon: MessageSquare },
+  { to: '/evaluation', key: 'nav.evaluation', icon: FlaskConical },
   { to: '/providers', key: 'nav.providers', icon: Bot },
   { to: '/settings', key: 'nav.settings', icon: Settings2 },
 ]

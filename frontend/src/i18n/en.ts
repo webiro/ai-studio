@@ -1,6 +1,6 @@
 export default {
   app: { name: 'AI Studio', tagline: 'WEBIRO AI Assistant Platform' },
-  nav: { dashboard: 'Dashboard', projects: 'Projects', documents: 'Documents', chat: 'Chat Playground', evaluation: 'Evaluation', settings: 'Technical Settings', providers: 'AI Providers', services: 'Services', logout: 'Logout' },
+  nav: { dashboard: 'Dashboard', projects: 'Projects', documents: 'Documents', chat: 'Chat Playground', evaluation: 'Evaluation', settings: 'Technical Settings', providers: 'AI Providers', services: 'Services', queue: 'Queue', logout: 'Logout' },
   auth: { login: 'Sign in', email: 'Email', password: 'Password', loginFailed: 'Invalid credentials', welcome: 'Welcome', subtitle: 'Sign in to continue' },
   dashboard: {
     title: 'Dashboard', projects: 'Projects', activeProjects: 'Active projects', documents: 'Documents', indexed: 'Indexed', pending: 'Pending', failed: 'Failed', chunks: 'Chunks',
@@ -9,9 +9,14 @@ export default {
     unknown: 'Unknown', on: 'On', off: 'Off', recentActivity: 'Recent activity', recentErrors: 'Recent errors', noData: 'No data',
   },
   projects: {
-    title: 'Projects', new: 'New project', name: 'Project name', description: 'Description', slug: 'Slug', status: 'Status', docsCount: 'Documents', created: 'Created', actions: 'Actions',
+    title: 'Projects', new: 'New project', export: 'Export', import: 'Import', exporting: 'Building export…', download: 'Download export', name: 'Project name', description: 'Description', slug: 'Slug', status: 'Status', docsCount: 'Documents', created: 'Created', actions: 'Actions',
     edit: 'Edit', delete: 'Delete', deleteConfirm: 'Deleting "{{name}}" removes all its documents and settings. Continue?',
     active: 'Active', inactive: 'Inactive', empty: 'No projects yet', search: 'Search projects…', saved: 'Saved', deleted: 'Deleted',
+  },
+  evaluation: {
+    title: 'Retrieval Evaluation', newDataset: 'New dataset', datasetName: 'Dataset name', items: 'Items', question: 'Question', expectedDoc: 'Reference document id',
+    run: 'Run evaluation', running: 'Running…', recall: 'Recall@K', precision: 'Precision@K', mrr: 'MRR', hit: 'Hit Rate', latency: 'Avg latency', runs: 'Run results',
+    empty: 'No dataset defined', noRuns: 'No evaluation run yet', selectProject: 'Select project',
   },
   settings: {
     title: 'Technical Settings', resources: 'Resource management', processing: 'Document processing', chunking: 'Chunking', embedding: 'Embedding', rag: 'RAG',

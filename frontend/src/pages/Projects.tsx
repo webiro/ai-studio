@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { api } from '@/lib/api'
 import { useAuth } from '@/stores/AuthContext'
 import { Badge, Button, Card, Dialog, EmptyState, Field, Input, Skeleton, Textarea } from '@/components/ui/primitives'
-import { FolderKanban, Pencil, Trash2, Plus, Search } from 'lucide-react'
+import { FolderKanban, Pencil, Trash2, Plus, Search, Download } from 'lucide-react'
 
 type Project = {
   id: number; name: string; slug: string; description: string | null
@@ -88,6 +88,13 @@ export default function Projects() {
                 <span>{p.documents_count ?? 0} {t('projects.docsCount')}</span>
                 {isAdmin && (
                   <span className="flex gap-1">
+                    <Button variant="ghost" size="icon" aria-label={t('projects.export')} title={t('projects.export')}
+                      onClick={async () => {
+                        const res = await api.post<{ data: { download_url: string } }>(`/api/v1/projects/${p.id}/export`)
+                        window.open(res.data.download_url, '_blank')
+                      }}>
+                      <Download size={14} aria-hidden />
+                    </Button>
                     <Button variant="ghost" size="icon" onClick={() => setDialog({ mode: 'edit', project: p })} aria-label={t('projects.edit')}>
                       <Pencil size={14} aria-hidden />
                     </Button>
