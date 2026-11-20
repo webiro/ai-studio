@@ -63,10 +63,11 @@ class ProcessDocument implements ShouldQueue
         };
 
         try {
-            // 1. Extraction (skip if done)
-            $extraction = null;
-            if (($pipeline['extraction']['status'] ?? null) === 'done') {
-                $extraction = $pipeline['_extraction_result'] ?? throw new \RuntimeException('cached extraction missing');
+            // 1. Extraction (skip entirely if chunks already exist — retry/resume path)
+            if ($doc->chunks()->count() > 0) {
+                $extraction = null;
+            } elseif (($pipeline['extraction']['status'] ?? null) === 'done' && isset($pipeline['_extraction_result'])) {
+                $extraction = $pipeline['_extraction_result'];
             } else {
                 $start = microtime(true);
                 try {
@@ -80,11 +81,16 @@ class ProcessDocument implements ShouldQueue
                 $doc->update(['page_count' => $extraction['meta']['page_count'] ?? $extraction['meta']['sheet_count'] ?? null]);
             }
 
-            // 2. Normalization
-            $rawText = $pipeline['_extraction_result']['raw_text'] ?? $extraction['raw_text'];
-            if (($pipeline['normalize']['status'] ?? null) === 'done') {
+            // 2. Normalization (only needed when chunking hasn't happened yet)
+            $rawText = $pipeline['_extraction_result']['raw_text'] ?? ($extraction['raw_text'] ?? null);
+            if ($doc->chunks()->count() > 0) {
+                $normalized = null;
+            } elseif (($pipeline['normalize']['status'] ?? null) === 'done' && isset($pipeline['_normalized_text'])) {
                 $normalized = $pipeline['_normalized_text'];
             } else {
+                if ($rawText === null || $rawText === '') {
+                    throw new \RuntimeException('nothing to normalize — empty extraction result');
+                }
                 $start = microtime(true);
                 try {
                     $normalized = \Illuminate\Support\Facades\Http::timeout(60)

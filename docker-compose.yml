@@ -76,7 +76,11 @@ services:
     env_file: .env
     environment:
       APP_ENV: production
+      DB_CONNECTION: mysql
       DB_HOST: mysql
+      QUEUE_CONNECTION: redis
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
       DB_DATABASE: ${MYSQL_DATABASE}
       DB_USERNAME: ${MYSQL_USER}
       DB_PASSWORD: ${MYSQL_PASSWORD}
@@ -107,7 +111,11 @@ services:
     env_file: .env
     environment:
       APP_ENV: production
+      DB_CONNECTION: mysql
       DB_HOST: mysql
+      QUEUE_CONNECTION: redis
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
       DB_DATABASE: ${MYSQL_DATABASE}
       DB_USERNAME: ${MYSQL_USER}
       DB_PASSWORD: ${MYSQL_PASSWORD}
