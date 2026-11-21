@@ -3,9 +3,8 @@
 set -e
 cd /var/www/html
 
-if [ "$APP_ENV" != "local" ]; then
-  php artisan config:cache || true
-fi
+# No config:cache — cached config ignores runtime env vars and breaks tests.
+# Laravel reads .env + real environment variables at boot.
 
 # Wait for MySQL (healthcheck already gates us, this is belt & braces)
 php artisan migrate --force || echo "WARN: migration failed, will retry on next boot"
