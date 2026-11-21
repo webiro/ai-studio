@@ -72,7 +72,7 @@ Same behavior; or use plain `docker compose up -d --build` on any OS.
 ## Testing
 
 ```bash
-docker compose exec backend php artisan test          # Laravel feature tests
+docker compose exec -e APP_ENV=testing -e DB_CONNECTION=sqlite -e DB_DATABASE=':memory:' backend php artisan test   # Laravel tests
 docker compose exec processing python -m pytest tests # Python unit tests
 ```
 
