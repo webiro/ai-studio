@@ -1,97 +1,179 @@
-# tasks.md — AI Studio Task Board
+# tasks.md — بردای اجرایی Webiro AI Studio
 
-Statuses: `[ ]` open · `[x]` done (only after implementation **and** passing tests) · `[!]` blocked (note why).
+وضعیت‌ها: `[ ]` باز · `[x]` انجام‌شده و معتبر · `[!]` مسدود با توضیح.
 
-## Phase 0 — Repository Audit & Foundation
-- [x] Clone and audit repository (result: remote repo empty — greenfield build)
-- [x] Create `AGENTS.md`
-- [x] Create `tasks.md`
-- [x] Create directory skeleton + `.gitignore`
-- [x] Commits on main (push pending remote access)
+## قواعد اجرا
 
-## Phase 1 — Infrastructure
-- [x] `docker-compose.yml` + `docker-compose.dev.yml` (mysql, redis, qdrant, backend, worker, processing, nginx)
-- [x] Dockerfiles (backend PHP8.4, processing Py3.11, frontend node:22 build container)
-- [x] Nginx config (panel static + `/api` proxy)
-- [x] `.env.example` with all ports/credentials/resource limits
-- [x] Healthchecks for all services
-- [x] Docker memory/CPU limits (conservative defaults)
-- [x] Laravel 11 backend boots and healthy in Docker
-- [x] React 19 + Vite + Tailwind v4 frontend builds & serves via nginx
-- [x] Python FastAPI service healthy with `/health`
-- [x] `start/stop/status` scripts (mac.sh verified; windows.ps1 written, NOT executed on real Windows)
+- دامنهٔ هدف: `studio.webiro.ir`
+- زبان پیش‌فرض محصول: فارسی؛ زبان دوم: انگلیسی؛ راست‌به‌چپ پیش‌فرض.
+- فونت فارسی: وزیرمتن؛ فونت انگلیسی: Inter؛ هر دو باید خودمیزبان شوند.
+- معماری هدف: Next.js App Router + TypeScript + Node.js Runtime + Vercel + Neon PostgreSQL/pgvector + Vercel Blob.
+- کار فازبه‌فاز انجام می‌شود؛ هر فاز باید تست، build، مستندات، کامیت Conventional Commit و پوش داشته باشد.
+- هیچ گزینه‌ای فقط پس از موفقیت تست‌ها و build علامت «انجام‌شده» نمی‌خورد.
+- کد قدیمی تا زمان cut-over حذف نمی‌شود و زیر مسیر `legacy/` حفظ خواهد شد.
+- هیچ Secret واقعی در مخزن ثبت نمی‌شود.
 
-## Phase 2 — Auth & Panel Shell
-- [x] Sanctum token auth, rate-limited login, inactive-user block (tests)
-- [x] Roles (super_admin/admin/developer/viewer) + admin middleware (403 tests)
-- [x] React app shell: sidebar, responsive, light/dark (browser-verified)
-- [x] i18n fa (default) / en, RTL/LTR switching, Vazirmatn + Inter
-- [x] Dashboard with real stats — services, docs, queue, RAM, activity (browser-verified)
-- [x] Tailwind token-based component system (shadcn-style), loading/empty/error states
+## یافته‌های ممیزی — ۱۴۰۵/۰۹/۰۹
 
-## Phase 3 — Projects (Workspaces)
-- [x] Project CRUD API + UI, delete with confirm (tests)
-- [ ] Per-project settings override (global settings live; per-project UI pending)
-- [x] Isolation: per-project Qdrant collection + project_id filter + server-side authz
+- ریپوی قبلی شامل Laravel 11، React 19/Vite، FastAPI، MySQL، Redis، Qdrant و Docker Compose است.
+- ۳۹ endpoint در `/api/v1`، ۲۸ تست PHP و ۸ تست Python وجود دارد؛ وضعیت فعلی تست‌ها باید دوباره اجرا شود.
+- مدل دسترسی فعلی project-scoped است و workspace/membership واقعی ندارد.
+- فایل‌ها روی دیسک محلی و صف‌ها روی Redis اجرا می‌شوند؛ این مدل با Vercel سازگار نیست.
+- جریان چت در نوبت دوم، دانلود احرازشده، evaluation و بخشی از import/export نقص دارند.
+- i18n فارسی/انگلیسی، RTL/LTR، theme و طراحی اولیه قابل انتقال است.
+- قابلیت‌های قابل حفظ: مدل دامنه، نرمال‌سازی فارسی، chunking، fence ضد prompt injection، citations، retrieval evaluation و export manifest.
 
-## Phase 4 — Technical Settings
-- [x] Settings registry: typed, validated, defaults, history (tests)
-- [x] Resource settings incl. workers=1, RAM threshold, queue pause/resume API
-- [x] Safe Mode ON enforced: pipeline releases jobs at ≥85% container RAM
-- [x] Embedding settings (batch/timeout/retries) + provider connection test endpoint
-- [x] Chunking settings (strategy/size/overlap) — chunk preview via documents chunks dialog
-- [x] RAG settings (top-k, thresholds, temperature, tokens, system prompt, citation)
-- [x] Provider CRUD: encrypted key, masked UI, real connection test (tests)
-- [x] Service health on dashboard (mysql/redis/qdrant/processing)
-- [ ] LAN info page (LAN works via PANEL_BIND + scripts; in-panel IP display pending)
+## فاز صفر — ممیزی و معماری
 
-## Phase 5 — Document Management
-- [x] Upload: ext whitelist + size limit + sha256 dedupe (tests)
-- [x] Document list/delete/download/reprocess/retry + chunks preview; tags UI pending
-- [x] Status lifecycle (uploaded→processing→indexed/failed) + per-stage pipeline view; version bump on re-upload pending
+- [x] ممیزی کامل کد، دیتابیس، AI، پردازش اسناد، Docker، تست‌ها و مستندات
+- [x] به‌روزرسانی `AGENTS.md` با معماری هدف، دامنه، زبان، فونت و قواعد commit/push
+- [x] بازنویسی `tasks.md` به‌عنوان checklist مرکزی فازهای مهاجرت
+- [x] به‌روزرسانی `docs/architecture.md` با معماری Vercel-first
+- [x] ایجاد `docs/ROADMAP.md` با وابستگی‌ها، ریسک‌ها و معیار خروج هر فاز
+- [x] به‌روزرسانی `.env.example` برای Neon، Blob، Auth، Encryption و دامنهٔ production
+- [x] اعتبارسنجی `git diff --check` و ثبت گزارش فاز
+- [x] کامیت و پوش فاز صفر
 
-## Phase 6 — Processing Pipeline
-- [x] PDF extractor: page tracking, text probe, needs_ocr flag (OCR itself not implemented)
-- [x] Excel/CSV extractor: sheet/headers/row mapping preserved
-- [x] DOCX extractor: headings/paragraphs/tables in document order
-- [x] TXT/HTML/MD extractors
-- [x] Persian normalizer (ی/ک, ZWNJ, digits) — 5 tests; raw text retained
-- [x] Chunkers: recursive/fixed/paragraph (tests)
-- [x] Staged pipeline with per-stage status + resume on retry; batched
-- [x] Queue API (pending/failed/retry/forget/pause/resume) — dedicated UI panel pending
+## فاز یک — پایه محصول
 
-## Phase 7 — Embedding & Qdrant
-- [x] Embedding provider abstraction (OpenAI-compatible)
-- [x] Qdrant client + per-project collections + metadata schema
-- [x] Batched embed → upsert (pipeline test verifies payload)
-- [x] Reprocess resets chunks and reruns; model-change reindex flow partially manual
-- [x] Evaluation service: Recall@K/Precision@K/MRR/HitRate saved with runs
+- [ ] انتقال کد قدیمی به `legacy/` با حفظ تاریخچه و بدون حذف قابلیت
+- [ ] راه‌اندازی Next.js App Router، React، TypeScript strict و pnpm
+- [ ] پیکربندی Tailwind و shadcn/ui با توکن‌های متمرکز
+- [ ] تعریف palette سرمه‌ای/نیلی/فیروزه‌ای مطابق بریف
+- [ ] افزودن خودمیزبان وزیرمتن و Inter با fallback صحیح
+- [ ] پیاده‌سازی i18n کامل fa/en و RTL/LTR بدون رشته‌های hardcoded
+- [ ] پیاده‌سازی theme روشن/تاریک/system با ذخیرهٔ انتخاب
+- [ ] ساخت layout واکنش‌گرا، navigation، accessibility و focus management
+- [ ] پیکربندی lint، format، Vitest و Playwright
+- [ ] تست واحد، build و بررسی مرورگر مسیرهای اصلی
+- [ ] کامیت و پوش فاز یک
 
-## Phase 8 — RAG & Chat
-- [x] Vector retrieval with project filter; hybrid/keyword not implemented
-- [!] LLM via OpenAI-compatible providers; PastaCloud BLOCKED — needs official docs/key
-- [x] Chat Playground UI with sources/scores/latency + persisted conversations
-- [x] Citations: doc name + page + score + text
-- [x] No-answer disclaimer + injection guard (test)
+## فاز دو — دیتابیس و احراز هویت
 
-## Phase 9 — Evaluation
-- [x] Dataset API (Q/A, reference doc, topic, language) + UI (reference doc selection pending in UI)
-- [x] Retrieval metrics stored per run; answer-level metrics (faithfulness) pending
+- [ ] پیکربندی Neon PostgreSQL و Drizzle ORM
+- [ ] فعال‌سازی pgvector و طراحی embedding profile با dimension validation
+- [ ] ایجاد schema کامل identity/workspace/project/knowledge/AI/runtime/API/usage/audit
+- [ ] migration نسخه‌دار و قابل تکرار
+- [ ] پیاده‌سازی authentication با email/password، verification، reset و session امن
+- [ ] مدیریت workspace، member، invitation و نقش‌ها
+- [ ] لایهٔ متمرکز authorization و repositoryهای tenant-aware
+- [ ] تست‌های cross-tenant برای project/document/conversation/API key
+- [ ] اجرای migration، تست، build و مستندسازی
+- [ ] کامیت و پوش فاز دو
 
-## Phase 10 — Export / Import
-- [x] Export bundle: manifest+checksums+files+settings, no secrets (tests)
-- [ ] Not implemented — chosen approach: re-embed on import (documented)
-- [x] Import: format/checksum validation, all-or-nothing, no-overwrite (tests); preview pending
+## فاز سه — ذخیره‌سازی و مدیریت اسناد
 
-## Phase 11 — OS & LAN
-- [x] start/stop/status scripts verified on M1 (Docker stack ran fully)
-- [!] Written, NOT verified on real Windows
-- [x] LAN access works (PANEL_BIND=0.0.0.0, same-origin API, IP printed by scripts)
-- [!] Pending operator test from a second device
+- [ ] پیکربندی Vercel Blob خصوصی
+- [ ] صدور upload token فقط پس از احراز هویت و بررسی workspace/KB
+- [ ] آپلود مستقیم با progress و خطا
+- [ ] اعتبارسنجی حجم، MIME، extension و file signature
+- [ ] نام‌گذاری امن، checksum و تشخیص تکراری
+- [ ] کتابخانهٔ اسناد، جزئیات، وضعیت پردازش و حذف امن
+- [ ] تست دسترسی غیرمجاز، فایل نامعتبر و duplicate
+- [ ] اجرای تست، build و مستندسازی
+- [ ] کامیت و پوش فاز سه
 
-## Phase 12 — Security & Production Readiness
-- [x] Core security measures implemented + tests (full audit pass pending)
-- [ ] Pending — needs real load run
-- [x] docs/ + README match implementation
-- [x] Export/import covers projects; full-volume backup script pending
-- [ ] Pending — requires real provider key + cross-device test
+## فاز چهار — ingestion و chunking
+
+- [ ] parser registry مستقل از orchestration
+- [ ] استخراج PDF، DOCX، TXT، Markdown، HTML، CSV، JSON و XML
+- [ ] حفظ page/heading/source metadata و یکپارچگی Unicode فارسی/عربی
+- [ ] نرمال‌سازی غیرمخرب و استخراج metadata
+- [ ] chunking ثابت، recursive، paragraph و heading-aware
+- [ ] ذخیرهٔ chunk index، token estimate، content hash و embedding profile
+- [ ] chunk explorer و نمایش وضعیت واقعی
+- [ ] تست unit برای parser/normalizer/chunker و تست integration
+- [ ] اجرای تست، build و مستندسازی
+- [ ] کامیت و پوش فاز چهار
+
+## فاز پنج — embedding و vector search
+
+- [ ] قراردادهای provider-independent برای Embedding/LLM/Reranking/OCR
+- [ ] adapter OpenAI-compatible و حداقل یک provider بومی در صورت پشتیبانی رسمی
+- [ ] batch، retry، backoff، rate-limit و token usage
+- [ ] اعتبارسنجی dimension و نسخهٔ embedding
+- [ ] ذخیرهٔ vector در pgvector با ایزوله‌سازی workspace/KB/project/document
+- [ ] similarity search، PostgreSQL FTS و hybrid retrieval با RRF
+- [ ] فیلتر metadata، Top-K و similarity threshold
+- [ ] retrieval explorer و تست کیفیت/تأخیر
+- [ ] اجرای تست، build و مستندسازی
+- [ ] کامیت و پوش فاز پنج
+
+## فاز شش — پردازش پس‌زمینهٔ ماندگار
+
+- [ ] قرارداد WorkflowAdapter/QueueAdapter/JobRepository/JobScheduler
+- [ ] ادغام Vercel Workflows و Queues در صورت دسترسی
+- [ ] job persistence، stage، event history و status polling
+- [ ] idempotency، retry policy، cancellation و failed-job tracking
+- [ ] محدودسازی concurrency و پردازش batchهای محدود
+- [ ] جایگزین مستند در صورت نبودن قابلیت Vercel
+- [ ] تست state transition، retry و idempotency
+- [ ] اجرای تست، build و مستندسازی
+- [ ] کامیت و پوش فاز شش
+
+## فاز هفت — مدیریت AI Provider
+
+- [ ] UI مدیریت provider و model
+- [ ] رمزنگاری credential با AES-256-GCM و key version
+- [ ] تست اتصال واقعی و مدیریت وضعیت provider
+- [ ] adapterهای LLM با streaming و error normalization
+- [ ] ثبت token usage و latency
+- [ ] تست mock HTTP و تست نشت credential
+- [ ] اجرای تست، build و مستندسازی
+- [ ] کامیت و پوش فاز هفت
+
+## فاز هشت — Assistant و RAG Runtime
+
+- [ ] CRUD assistant و اتصال چند Knowledge Base
+- [ ] prompt editor و تنظیمات retrieval/model/context/citation
+- [ ] pipeline مستقل RAG: normalization → embedding → retrieval → rerank → context → generation
+- [ ] streaming با auth/authorization پیش از generation
+- [ ] citation از منابع واقعی و رفتار صادقانه در نبود اطلاعات
+- [ ] ذخیرهٔ مطمئن conversation و مدیریت disconnect
+- [ ] ثبت usage و audit
+- [ ] تست prompt injection، persistence و streaming
+- [ ] اجرای تست، build و مستندسازی
+- [ ] کامیت و پوش فاز هشت
+
+## فاز نه — Playground و Evaluation
+
+- [ ] Playground چت با streaming، citation و source inspector
+- [ ] کنترل provider/model/temperature/Top-K/threshold/KB/prompt
+- [ ] پاک‌سازی conversation و نمایش خطا/usage/latency
+- [ ] retrieval explorer و مقایسهٔ استراتژی‌ها
+- [ ] dataset، test case، source coverage و history
+- [ ] تست E2E با provider mock
+- [ ] اجرای تست، build و مستندسازی
+- [ ] کامیت و پوش فاز نه
+
+## فاز ده — Public API و آماده‌سازی SaaS
+
+- [ ] API نسخه‌دار `/api/v1`
+- [ ] API key هش‌شده، scope، revocation، last-used و rate limit
+- [ ] endpointهای workspace/project/KB/document/assistant/conversation/chat/retrieval/usage
+- [ ] usage accounting، quota و مرزهای billing-ready
+- [ ] audit log و OpenAPI
+- [ ] تست authentication، scope، rate limit و cross-tenant
+- [ ] اجرای تست، build و مستندسازی
+- [ ] کامیت و پوش فاز ده
+
+## فاز یازده — Import/Export و قابلیت اعتماد
+
+- [ ] export نسخه‌دار با manifest و checksum و بدون credential
+- [ ] import با اعتبارسنجی پیش از تغییر DB و rollback
+- [ ] مستندسازی داده‌های portable و وابسته به storage
+- [ ] error handling متمرکز، structured logging و secret redaction
+- [ ] security suite، E2E و performance test
+- [ ] اجرای تست، build و مستندسازی
+- [ ] کامیت و پوش فاز یازده
+
+## فاز دوازده — استقرار production
+
+- [ ] تنظیم environmentهای Development/Preview/Production
+- [ ] تنظیم Neon production و migration امن
+- [ ] تنظیم Blob، provider secrets، Workflows و Queues
+- [ ] اتصال GitHub به Vercel و پیش‌نمایش
+- [ ] اتصال دامنهٔ `studio.webiro.ir`
+- [ ] بررسی API، upload، processing، retrieval، streaming و monitoring
+- [ ] تست production و ثبت runbook
+- [ ] کامیت و پوش نهایی و گزارش استقرار

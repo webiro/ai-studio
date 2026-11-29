@@ -1,4 +1,6 @@
-# AI Studio (WEBIRO)
+# Webiro AI Studio
+
+> **وضعیت:** مهاجرت فعال به معماری Vercel-first است. دامنهٔ هدف `studio.webiro.ir`، زبان پیش‌فرض فارسی و فونت وزیرمتن است. جزئیات در `docs/ROADMAP.md` و `tasks.md` ثبت شده است.
 
 An internal, extensible platform to build, manage, test, export and deploy **RAG-based AI assistants** for multiple clients. Each client = one isolated workspace with its own documents, knowledge base, providers and settings.
 
