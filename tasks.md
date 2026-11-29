@@ -36,17 +36,27 @@
 
 ## فاز یک — پایه محصول
 
-- [ ] انتقال کد قدیمی به `legacy/` با حفظ تاریخچه و بدون حذف قابلیت
-- [ ] راه‌اندازی Next.js App Router، React، TypeScript strict و pnpm
-- [ ] پیکربندی Tailwind و shadcn/ui با توکن‌های متمرکز
-- [ ] تعریف palette سرمه‌ای/نیلی/فیروزه‌ای مطابق بریف
-- [ ] افزودن خودمیزبان وزیرمتن و Inter با fallback صحیح
-- [ ] پیاده‌سازی i18n کامل fa/en و RTL/LTR بدون رشته‌های hardcoded
-- [ ] پیاده‌سازی theme روشن/تاریک/system با ذخیرهٔ انتخاب
-- [ ] ساخت layout واکنش‌گرا، navigation، accessibility و focus management
-- [ ] پیکربندی lint، format، Vitest و Playwright
-- [ ] تست واحد، build و بررسی مرورگر مسیرهای اصلی
-- [ ] کامیت و پوش فاز یک
+- [x] انتقال کد قدیمی به `legacy/` با حفظ تاریخچه و بدون حذف قابلیت
+- [x] راه‌اندازی Next.js App Router، React، TypeScript strict و pnpm
+- [x] پیکربندی Tailwind و shadcn/ui با توکن‌های متمرکز
+- [x] تعریف palette سرمه‌ای/نیلی/فیروزه‌ای مطابق بریف
+- [x] افزودن خودمیزبان وزیرمتن و Inter با fallback صحیح
+- [x] پیاده‌سازی i18n کامل fa/en و RTL/LTR بدون رشته‌های hardcoded
+- [x] پیاده‌سازی theme روشن/تاریک/system با ذخیرهٔ انتخاب
+- [x] ساخت layout واکنش‌گرا، navigation، accessibility و focus management
+- [x] پیکربندی lint، format، Vitest و Playwright
+- [x] تست واحد، build و بررسی مرورگر مسیرهای اصلی
+- [x] کامیت و پوش فاز یک
+
+### گزارش فاز یک — ۲۰۲۵/۰۹/۰۹
+
+- پوستهٔ Next.js با مسیرهای `/fa`، `/en` و `/api/health` ساخته شد.
+- کد قدیمی بدون حذف قابلیت به `legacy/` منتقل و از lint/type-check/build فعال خارج شد.
+- وزیرمتن و Inter در build خودمیزبان شدند؛ تغییر زبان و `lang/dir` در client navigation نیز آزمایش شد.
+- theme روشن/تاریک/سیستم، رفتار ویژهٔ RTL/LTR، منوی موبایل و سلامت واقعی سرویس فعال شد.
+- `format:check`، `lint`، `typecheck`، ۶ تست واحد، `build` و ۳ تست Playwright موفق بودند.
+- رابط در عرض ۱۴۴۰ و ۳۹۰ پیکسل بررسی شد؛ horizontal overflow یا خطای console دیده نشد.
+- به‌دلیل مسدود بودن CDN پلی‌رایت در این شبکه، E2E نهایی با `PLAYWRIGHT_CHANNEL=chrome` روی Google Chrome نصب‌شده اجرا شد.
 
 ## فاز دو — دیتابیس و احراز هویت
 

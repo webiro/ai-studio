@@ -1,89 +1,99 @@
 # Webiro AI Studio
 
-> **وضعیت:** مهاجرت فعال به معماری Vercel-first است. دامنهٔ هدف `studio.webiro.ir`، زبان پیش‌فرض فارسی و فونت وزیرمتن است. جزئیات در `docs/ROADMAP.md` و `tasks.md` ثبت شده است.
+> **وضعیت:** فاز یک (پایهٔ محصول Next.js) تکمیل شده است. دامنهٔ هدف `studio.webiro.ir` است، زبان پیش‌فرض فارسی و فونت فارسی وزیرمتن است. این نسخه هنوز روی دامنهٔ production مستقر نشده است.
 
-An internal, extensible platform to build, manage, test, export and deploy **RAG-based AI assistants** for multiple clients. Each client = one isolated workspace with its own documents, knowledge base, providers and settings.
+پلتفرم مدیریت دانش و اجرای دستیارهای RAG چندمستأجری با تمرکز بر اسناد فارسی، پاسخ‌های مستند به منبع و جداسازی واقعی فضای کاری. مسیر مهاجرت و معیار پذیرش هر فاز در `tasks.md` ثبت شده است.
 
-> **Status:** development build. Safe Mode defaults are conservative (1 queue worker, sequential processing, external APIs only — no local LLMs).
+## وضعیت فعلی
 
-## Features
+- پوستهٔ واقعی Next.js App Router با TypeScript strict و pnpm
+- فارسی/انگلیسی با RTL/LTR و تعویض زبان بدون از دست رفتن مسیر
+- وزیرمتن و Inter با self-hosting در build
+- theme روشن/تاریک/سیستم با ذخیرهٔ انتخاب
+- design tokenهای سرمه‌ای/نیلی/فیروزه‌ای و shadcn/ui
+- layout واکنش‌گرا با sidebar دسکتاپ و Sheet موبایل
+- سلامت واقعی سرویس از `/api/health`
+- بدون آمار ساختگی، دادهٔ mock یا پیام success صوری
 
-- Multi-project workspaces with hard isolation (per-project Qdrant collection + backend-enforced authorization)
-- Document ingestion: PDF / DOCX / TXT / CSV / XLSX / HTML / MD — staged, retryable pipeline (extract → Persian normalize → chunk → embed → index)
-- Persian-aware normalization (ی/ک unification, ZWNJ, digits) and chunking strategies (recursive / fixed / paragraph)
-- Provider-based LLM + embeddings (OpenAI-compatible endpoints, encrypted API keys)
-- RAG chat playground with citations, similarity scores, latency and honest no-answer behavior
-- Prompt-injection hardening (document text is untrusted, fenced, never overrides the system prompt)
-- Retrieval evaluation (Recall@K, Precision@K, MRR, Hit Rate) with stored, comparable runs
-- Technical settings panel: resources (workers, RAM thresholds, Safe Mode), chunking, RAG, providers
-- Export/Import projects (manifest + checksums, secrets excluded, re-embed on import)
-- fa/en UI with RTL/LTR, light/dark theme (Vazirmatn + Inter)
+ماژول‌های دیتابیس، احراز هویت، اسناد، embedding و RAG در فازهای بعدی به این پوسته متصل می‌شوند.
 
-## Architecture
+## پشتهٔ فعال
 
-| Layer | Tech |
+| لایه | فناوری |
 |---|---|
-| Backend API | Laravel 11 (PHP 8.4), `/api/v1`, Sanctum tokens |
-| Panel | React 19 + TypeScript + Vite + Tailwind v4 |
-| Processing | Python 3.11 + FastAPI (extraction, normalization, chunking) |
-| Vector DB | Qdrant (per-project collections) |
-| Data | MySQL 8 · Queue/Cache Redis (predis) · Nginx |
+| Framework | Next.js 16 · React 19 · TypeScript |
+| Runtime | Node.js |
+| Styling | Tailwind CSS 4 · shadcn/ui · Base UI |
+| Package manager | pnpm |
+| Font | Vazirmatn · Inter |
+| Unit test | Vitest |
+| E2E | Playwright |
+| Target data | Neon PostgreSQL · pgvector |
+| Target storage | Vercel Blob خصوصی |
+| Target orchestration | Vercel Workflows / Queues |
 
-## Requirements
+## اجرای محلی
 
-Only **Docker Desktop** (macOS Apple Silicon or Windows x64). Everything else runs in containers.
-
-## Install & Run (macOS)
-
-```bash
-./scripts/start-mac.sh
-```
-
-Creates `.env` from `.env.example` with generated passwords on first run, builds and starts all services, and prints the panel URL.
-
-## Install & Run (Windows)
-
-```powershell
-.\scripts\start-windows.ps1
-```
-
-Same behavior; or use plain `docker compose up -d --build` on any OS.
-
-## First login
-
-- Panel: `http://localhost:8090` (port from `PANEL_PORT` in `.env`)
-- Initial admin: `APP_INITIAL_ADMIN_EMAIL` (default `admin@ai-studio.local`) / `APP_INITIAL_ADMIN_PASSWORD` from `.env`
-- **Set a real password before LAN use.**
-
-## LAN access
-
-1. In `.env` set `PANEL_BIND=0.0.0.0` (default) and `PANEL_PORT=8090`.
-2. Find the host IP (shown by the start scripts).
-3. Open `http://<host-ip>:8090` from any device on the same network.
-4. MySQL/Redis/Qdrant/processing are **never** published to the host — only Nginx is exposed.
-5. LAN exposure is not public-internet security. Use firewall rules and strong passwords.
-
-## Workflow: build a working assistant
-
-1. Sign in → add an **AI Provider** (base URL + API key + models) → run the connection test.
-2. Create a **Project**.
-3. Open **Documents**, upload Persian/English files; the pipeline runs automatically (status per stage visible per document; chunks previewable).
-4. Ask questions in **Chat Playground** — answers include sources (document, page/sheet, score).
-5. Define an **Evaluation** dataset (question + reference document) and run it to measure retrieval quality before tuning settings.
-
-## Testing
+نیازها: Node.js 20.9 یا جدیدتر و Corepack.
 
 ```bash
-docker compose exec -e APP_ENV=testing -e DB_CONNECTION=sqlite -e DB_DATABASE=':memory:' backend php artisan test   # Laravel tests
-docker compose exec processing python -m pytest tests # Python unit tests
+corepack pnpm install
+corepack pnpm dev
 ```
 
-## Documentation
+- فارسی: `http://localhost:3000/fa`
+- انگلیسی: `http://localhost:3000/en`
+- سلامت سرویس: `http://localhost:3000/api/health`
 
-See `docs/` — architecture, installation (macOS/Windows), LAN access, resource management, RAG, embeddings, export/import, security, testing, troubleshooting. `AGENTS.md` is mandatory reading for agents/developers.
+فایل `.env` را از `.env.example` بسازید. در فاز یک هیچ secret خارجی برای اجرای پوسته لازم نیست.
 
-## Troubleshooting
+## اعتبارسنجی
 
-- Port 8090 busy → change `PANEL_PORT` in `.env`, restart.
-- Backend unhealthy → `docker compose logs backend`, usually DB password changes between runs: keep one `.env`.
-- "no enabled AI provider" in chat → register + enable a provider with a `default_model` and `embedding_model`.
+```bash
+corepack pnpm format:check
+corepack pnpm lint
+corepack pnpm typecheck
+corepack pnpm test
+corepack pnpm build
+corepack pnpm exec playwright install chromium
+corepack pnpm test:e2e
+```
+
+اگر CDN پلی‌رایت در شبکهٔ شما مسدود بود و Google Chrome نصب است:
+
+```bash
+PLAYWRIGHT_CHANNEL=chrome corepack pnpm test:e2e
+```
+
+## ساختار مخزن
+
+```text
+src/
+  app/          # App Router، API و استایل‌های سراسری
+  components/   # پوسته، dashboard و اجزای UI
+  i18n/         # dictionaries و قرارداد locale
+  lib/          # ابزارهای مشترک
+  proxy.ts      # تزریق locale در header درخواست
+tests/
+  unit/
+  e2e/
+docs/
+legacy/         # آرشیو کد قبلی تا زمان cut-over
+```
+
+## آرشیو Legacy
+
+کد قبلی Laravel/Vite/FastAPI/Docker بدون حذف قابلیت به `legacy/` منتقل شده است. این کد بخشی از build، lint یا type-check محصول فعال نیست و فقط برای مرجع مهاجرت حفظ می‌شود.
+
+- `legacy/backend/`
+- `legacy/frontend/`
+- `legacy/processing/`
+- `legacy/docker/`
+- `legacy/scripts/`
+
+## مستندات
+
+- `AGENTS.md`: قواعد اجباری توسعه
+- `tasks.md`: checklist فازها و گزارش اجرا
+- `docs/ROADMAP.md`: ترتیب فازها، وابستگی‌ها و ریسک‌ها
+- `docs/architecture.md`: معماری هدف Vercel-first

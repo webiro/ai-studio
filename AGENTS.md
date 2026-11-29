@@ -115,6 +115,9 @@ legacy/       # کد قبلی تا پایان مهاجرت
 - عملیات سنگین local، build هم‌زمان بیش از حد یا دانلود مدل خودکار ممنوع است.
 - از external AI APIs استفاده شود؛ local LLM inference خارج از اسکوپ است.
 - اجرای تست‌های سنگین باید محدود و مرحله‌ای باشد.
+- دستورهای استاندارد: `corepack pnpm dev`، `corepack pnpm lint`، `corepack pnpm typecheck`، `corepack pnpm test`، `corepack pnpm build` و `corepack pnpm test:e2e`.
+- پوشهٔ `legacy/` باید از lint، type-check و build محصول فعال خارج بماند.
+- locale با `src/proxy.ts` در header `x-webiro-locale` تزریق می‌شود؛ root layout و shell باید روی client navigation نیز `lang/dir` را همگام نگه دارند.
 
 ## ۱۰. Git و گردش کار
 

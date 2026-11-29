@@ -1,26 +1,40 @@
 # Environment & secrets
 .env
-*.env.local
+.env.*
+!.env.example
+.vercel
 
 # Dependencies
 node_modules/
-backend/vendor/
-processing/**/__pycache__/
+.pnpm-store/
+legacy/backend/vendor/
+legacy/processing/**/__pycache__/
 .venv/
 
 # Build artifacts
-frontend/dist/
-backend/public/build/
-backend/storage/*.key
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+legacy/frontend/dist/
+legacy/backend/public/build/
+legacy/backend/storage/*.key
 
 # Persistent data
 storage/
 !storage/.gitkeep
 
+# Tests
+coverage/
+playwright-report/
+test-results/
+.blob/
+
 # Logs & tmp
 *.log
 .DS_Store
- Thumbs.db
+Thumbs.db
 
 # Python
 .pytest_cache/

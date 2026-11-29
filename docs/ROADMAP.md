@@ -58,4 +58,4 @@
 
 ## توصیهٔ بعدی
 
-پس از فاز صفر، فاز یک آغاز شود: انتقال امن legacy، scaffold Next.js، design token، فونت‌های self-hosted، i18n کامل و پوستهٔ قابل استقرار. ساخت dashboard کامل یا نصب انبوه providerها پیش از تکمیل فاز یک توصیه نمی‌شود.
+فاز یک تکمیل شده است: پوستهٔ Next.js، design system، فونت‌های self-hosted، i18n، RTL/LTR، theme و تست‌های مرورگر آماده‌اند. فاز دوم باید با Neon/Drizzle/pgvector، schema چندمستأجری، authentication و authorization شروع شود؛ تا پیش از آن هیچ دادهٔ production یا آمار نمایشی به UI اضافه نشود.
