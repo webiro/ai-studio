@@ -15,6 +15,7 @@ import {
 } from "lucide-react"
 import { BrandMark } from "@/components/brand-mark"
 import { HealthProvider } from "@/components/dashboard/health-provider"
+import { AuthShell } from "@/components/layout/auth-shell"
 import { HealthIndicator } from "@/components/layout/health-indicator"
 import { LocaleSwitcher } from "@/components/layout/locale-switcher"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
@@ -31,12 +32,33 @@ import type { Locale } from "@/i18n/config"
 import { cn } from "@/lib/utils"
 
 const navigation = [
-  { key: "overview", icon: LayoutDashboardIcon, available: true },
-  { key: "projects", icon: FolderKanbanIcon, available: false },
-  { key: "knowledge", icon: DatabaseIcon, available: false },
-  { key: "assistants", icon: BotIcon, available: false },
-  { key: "evaluation", icon: FlaskConicalIcon, available: false },
-  { key: "settings", icon: Settings2Icon, available: false },
+  { key: "overview", href: "", icon: LayoutDashboardIcon, available: true },
+  {
+    key: "workspace",
+    href: "/workspace",
+    icon: FolderKanbanIcon,
+    available: true,
+  },
+  {
+    key: "projects",
+    href: "/projects",
+    icon: FolderKanbanIcon,
+    available: false,
+  },
+  {
+    key: "knowledge",
+    href: "/knowledge",
+    icon: DatabaseIcon,
+    available: false,
+  },
+  { key: "assistants", href: "/assistants", icon: BotIcon, available: false },
+  {
+    key: "evaluation",
+    href: "/evaluation",
+    icon: FlaskConicalIcon,
+    available: false,
+  },
+  { key: "settings", href: "/settings", icon: Settings2Icon, available: false },
 ] as const
 
 type ShellProps = {
@@ -46,6 +68,18 @@ type ShellProps = {
 }
 
 export function AppShell({ children, locale, dictionary }: ShellProps) {
+  const pathname = usePathname()
+  const isAuthRoute =
+    /\/(sign-in|sign-up|forgot-password|reset-password)$/.test(pathname)
+
+  if (isAuthRoute) {
+    return (
+      <AuthShell locale={locale} dictionary={dictionary}>
+        {children}
+      </AuthShell>
+    )
+  }
+
   return (
     <HealthProvider>
       <ShellFrame locale={locale} dictionary={dictionary}>
@@ -73,6 +107,8 @@ function ShellFrame({ children, locale, dictionary }: ShellProps) {
       onNavigate={() => setMobileMenuOpen(false)}
     />
   )
+
+  const isWorkspaceRoute = pathname.startsWith(`${overviewHref}/workspace`)
 
   return (
     <div className="bg-background min-h-svh">
@@ -117,7 +153,9 @@ function ShellFrame({ children, locale, dictionary }: ShellProps) {
 
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">
-                {dictionary.nav.overview}
+                {isWorkspaceRoute
+                  ? dictionary.nav.workspace
+                  : dictionary.nav.overview}
               </p>
               <p className="text-muted-foreground hidden truncate text-xs sm:block">
                 {dictionary.brand.workspace}
@@ -186,6 +224,10 @@ function SidebarContent({
           {navigation.map((item) => {
             const Icon = item.icon
             const label = dictionary.nav[item.key]
+            const href = `${overviewHref}${item.href}`
+            const isActive = item.href
+              ? pathname === href || pathname.startsWith(`${href}/`)
+              : isOverview
 
             if (!item.available) {
               return (
@@ -206,12 +248,12 @@ function SidebarContent({
             return (
               <Link
                 key={item.key}
-                href={overviewHref}
+                href={href}
                 onClick={onNavigate}
-                aria-current={isOverview ? "page" : undefined}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
-                  isOverview
+                  isActive
                     ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
                     : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
                 )}

@@ -1,7 +1,62 @@
 # Development
 
-- Backend dev: `docker compose -f docker-compose.yml -f docker-compose.dev.yml up backend` (exposes :8000, mounts source); frontend dev: `npm run dev` in `frontend/` (Vite :5173 with `/api` proxy + LAN host).
-- Migrations: only additive/new migrations; never edit applied ones. Run `php artisan migrate --force` (entrypoint does this on boot).
-- Frontend: TypeScript strict, i18n strings in `src/i18n/{fa,en}.ts` — new UI text must exist in both.
-- Python: typed, pluggable extractors/chunkers via registries; heavy work is per-request and bounded.
-- Conventions and anti-destruction rules: see `AGENTS.md`.
+## ابزارها
+
+- Node.js 22 یا جدیدتر و Corepack
+- pnpm از `package.json`
+- PostgreSQL 16 با extension نسخه‌دار `vector`
+- Neon PostgreSQL برای Production
+- Resend برای ایمیل تأیید و بازیابی گذرواژه
+
+## راه‌اندازی
+
+```bash
+corepack pnpm install
+cp .env.example .env.local
+corepack pnpm db:migrate
+corepack pnpm dev
+```
+
+برای PostgreSQL محلی، `DATABASE_DRIVER=postgres` تنظیم شود. در Production این متغیر حذف می‌شود تا driver سرورلس‌های Neon استفاده شود. هر دو مسیر از transaction پشتیبانی می‌کنند؛ driver قدیمی Neon HTTP به‌دلیل نبود transaction استفاده نمی‌شود.
+
+## Migration
+
+- فایل‌های `drizzle/` و `drizzle/meta/_journal.json` منبع حقیقت‌اند.
+- migration اعمال‌شده ویرایش یا حذف نمی‌شود.
+- تغییر schema با `corepack pnpm db:generate` و بررسی diff انجام می‌شود.
+- اعمال migration با `corepack pnpm db:migrate` و اتصال مستقیم دیتابیس است.
+- پیش از Production، backup و اجرای migration روی Neon branch آزمایشی الزامی است.
+- migration مخرب نیاز به تأیید صریح و برنامهٔ rollback دارد.
+
+## ساختار کد
+
+- `modules/`: منطق دامنه، validation و Server Actionها
+- `server/auth`: Better Auth، نشست و سیاست حساب فعال
+- `server/authorization`: نقش‌ها و مجوزهای متمرکز workspace
+- `server/repositories`: دسترسی tenant-aware با `workspace_id` در هر query
+- `server/db`: client، schema و migration
+- `components/`: رابط کاربری؛ بدون query مستقیم دیتابیس
+- `i18n/dictionaries`: تمام رشته‌های کاربرپسند fa/en
+
+## قراردادها
+
+- TypeScript strict؛ `any` ممنوع است.
+- validation ورودی با Zod در مرز سیستم انجام می‌شود.
+- خطا normalize و به پیام امن تبدیل می‌شوند.
+- stringهای UI فقط از dictionaries خوانده می‌شوند.
+- رنگ، فاصله، radius و typography از design token می‌آیند.
+- هر قابلیت جدید تست، build و مستندات متناظر دارد.
+
+## دستورهای روزمره
+
+```bash
+corepack pnpm dev
+corepack pnpm lint
+corepack pnpm typecheck
+corepack pnpm test
+corepack pnpm test:integration
+corepack pnpm test:e2e
+corepack pnpm build
+```
+
+`legacy/` باید از lint، type-check و build محصول فعال خارج بماند. قواعد کامل و ضدتخریب در `AGENTS.md` ثبت شده است.

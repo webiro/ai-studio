@@ -60,16 +60,27 @@
 
 ## فاز دو — دیتابیس و احراز هویت
 
-- [ ] پیکربندی Neon PostgreSQL و Drizzle ORM
-- [ ] فعال‌سازی pgvector و طراحی embedding profile با dimension validation
-- [ ] ایجاد schema کامل identity/workspace/project/knowledge/AI/runtime/API/usage/audit
-- [ ] migration نسخه‌دار و قابل تکرار
-- [ ] پیاده‌سازی authentication با email/password، verification، reset و session امن
-- [ ] مدیریت workspace، member، invitation و نقش‌ها
-- [ ] لایهٔ متمرکز authorization و repositoryهای tenant-aware
-- [ ] تست‌های cross-tenant برای project/document/conversation/API key
-- [ ] اجرای migration، تست، build و مستندسازی
+- [x] پیکربندی Neon PostgreSQL و Drizzle ORM
+- [x] فعال‌سازی pgvector و طراحی embedding profile با dimension validation
+- [x] ایجاد schema کامل identity/workspace/project/knowledge/AI/runtime/API/usage/audit
+- [x] migration نسخه‌دار و قابل تکرار
+- [x] پیاده‌سازی authentication با email/password، verification، reset و session امن
+- [x] مدیریت workspace، member، invitation و نقش‌ها
+- [x] لایهٔ متمرکز authorization و repositoryهای tenant-aware
+- [x] تست‌های cross-tenant برای project/document/conversation/API key
+- [x] اجرای migration، تست، build و مستندسازی
 - [ ] کامیت و پوش فاز دو
+
+### گزارش فاز دو — ۲۰۲۶/۱۱/۳۰ (۱۴۰۵/۰۹/۰۹)
+
+- driver سرورلس Neon با پشتیبانی transaction و driver محلی PostgreSQL برای توسعه و تست فعال شد.
+- schema اولیه با ۳۱ جدول، pgvector و قید تطابق dimension embedding در یک دیتابیس کاملاً خام migrate و تأیید شد.
+- Better Auth با ثبت‌نام، تأیید ایمیل، بازیابی گذرواژه، نشست HttpOnly و رد نشست کاربران غیرفعال پیاده‌سازی شد.
+- workspace، membership، invitation، quota و audit log با تراکنش واقعی، token هش‌شده و مرزهای نقش owner/admin مدیریت می‌شوند.
+- authorization متمرکز و repositoryهای tenant-aware برای project/document/conversation/API key فعال شد؛ دسترسی cross-tenant حتی با دانستن UUID رد می‌شود.
+- `format:check`، `lint`، `typecheck`، ۲۵ تست واحد، ۷ تست integration روی PostgreSQL واقعی، ۵ تست Playwright و build Production موفق بودند.
+- migration از دیتابیس خام نیز جداگانه اجرا شد و خروجی ۳۱ جدول و pgvector نسخهٔ ۰٫۸٫۷ تأیید شد.
+- هیچ Secret واقعی، دادهٔ mock production یا ادعای استقرار روی دامنه ثبت نشد؛ استقرار production در فاز دوازده انجام می‌شود.
 
 ## فاز سه — ذخیره‌سازی و مدیریت اسناد
 

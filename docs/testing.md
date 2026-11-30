@@ -1,6 +1,65 @@
 # Testing
 
-- Backend: `php artisan test` — 28 feature tests: auth (login/rate limit/inactive), RBAC 403 paths, projects CRUD + slug uniqueness, settings constraints + history, document upload (extension/duplicate/auth), full pipeline happy-path + failure marking, RAG chat (citations, no-answer, injection guard), export/import (checksum tamper, bad manifest).
-- Processing: `python -m pytest tests` — Persian normalization (ی/ک, digits, ZWNJ, whitespace, semantics) + chunkers (size bounds, word boundaries, paragraph split).
-- Frontend: `npm run build` (tsc strict) must pass; RTL/LTR + fa/en + dark mode verified in browser against the Docker stack.
-- OS scenarios: macOS verified on Apple Silicon (2026-11-21). Windows scripts exist but were NOT executed on real Windows hardware — do not mark verified without an actual run.
+## سطح‌ها
+
+| سطح | فرمان | نیاز |
+|---|---|---|
+| Unit | `corepack pnpm test` | بدون دیتابیس |
+| Integration | `corepack pnpm test:integration` | `TEST_DATABASE_URL` migrate‌شده |
+| E2E | `corepack pnpm test:e2e` | Next.js + دیتابیس آزمایشی |
+| Build | `corepack pnpm build` | environment معتبر |
+
+## پوشش Unit
+
+- نقش‌ها و سلسله‌مراتب مجوز workspace
+- validation نام، slug، ایمیل، نقش و وضعیت عضو
+- سیاست فعال‌بودن حساب برای نشست
+- mount مسیر Better Auth
+- ارسال متن ایمیل، نبود تنظیم و normalize خطای Resend
+- سلامت سرویس، i18n و utilityها
+
+## پوشش Integration
+
+تست‌های PostgreSQL واقعی اجرا می‌شوند و شامل موارد زیر‌اند:
+
+- وجود pgvector و schema نسخه‌دار با حداقل ۳۱ جدول
+- اعمال قید تطابق `dimensions` با `vector_dims`
+- جلوگیری از خواندن project/document/conversation/API key بین tenantها
+- جلوگیری از ایجاد document/conversation با منابع tenant دیگر
+- جلوگیری از revoke کلید tenant دیگر
+- ذخیرهٔ فقط SHA-256 برای API key و invitation token
+- رد membership معلق و کاربر غیرفعال
+- پذیرش دعوت فقط برای ایمیل دعوت‌شده و رد replay
+- مرز نقش owner/admin و جلوگیری از self-update
+
+تست‌ها fixtureهای خود را با شناسهٔ تصادفی ایجاد و در پایان پاک می‌کنند. `TEST_DATABASE_URL` باید فقط به دیتابیس آزمایشی قابل‌دump اشاره کند.
+
+## پوشش E2E
+
+- render فارسی با RTL و سلامت زنده
+- theme و تعویض locale بدون از دست رفتن مسیر
+- منوی موبایل و بستن Sheet
+- redirect کاربر ناشناس از workspace به sign-in
+- ورود با حساب verified واقعی
+- ساخت workspace از رابط فارسی
+- صدور invitation و نمایش پیوند واقعی
+
+## اجرای محلی
+
+```bash
+corepack pnpm test
+TEST_DATABASE_URL='postgresql://user:password@127.0.0.1:5432/webiro_test' \
+  corepack pnpm test:integration
+TEST_DATABASE_URL='postgresql://user:password@127.0.0.1:5432/webiro_test' \
+  PLAYWRIGHT_CHANNEL=chrome corepack pnpm test:e2e
+```
+
+اگر CDN پلی‌رایت مسدود باشد، Chrome نصب‌شده با `PLAYWRIGHT_CHANNEL=chrome` استفاده می‌شود. تست E2E-auth در نبود `TEST_DATABASE_URL` skip می‌شود؛ بنابراین این تست‌ها فقط با دیتابیس آزمایشی «پاسشده» محسوب می‌شوند.
+
+## قواعد Definition of Done
+
+- هیچ تست fail یا skip ناخواسته‌ای باقی نماند.
+- `format:check`، `lint`، `typecheck`، unit، integration، E2E و build موفق باشند.
+- رفتار مرورگر در مسیر طلایی و حالت خطا بررسی شود.
+- دادهٔ mock در Production استفاده نشود.
+- نتیجه و محدودیت‌ها در `tasks.md` ثبت شود.

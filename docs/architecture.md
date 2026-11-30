@@ -2,9 +2,7 @@
 
 ## وضعیت فعلی و جهت مهاجرت
 
-ریپو در حال حاضر یک پیاده‌سازی قدیمی با Laravel، React/Vite، FastAPI، MySQL، Redis، Qdrant و Docker Compose است. این پیاده‌سازی برای اجرای LAN طراحی شده و با هدف production روی Vercel سازگار نیست.
-
-معماری هدف یک اپلیکیشن یکپارچهٔ Next.js است که روی `studio.webiro.ir` اجرا می‌شود و به سرویس‌های مدیریت‌شدهٔ Vercel، Neon و providerهای خارجی AI متصل است. کد قدیمی تا پایان cut-over در `legacy/` حفظ می‌شود.
+ریپو شامل یک محصول فعال Next.js در `src/` و آرشیو کد قبلی Laravel/Vite/FastAPI در `legacy/` است. محصول فعال روی `studio.webiro.ir` با Vercel، Neon و providerهای خارجی AI اجرا می‌شود؛ کد قدیمی تا پایان cut-over حفظ می‌شود.
 
 ## تصمیمات اصلی
 
@@ -20,7 +18,7 @@
 | صف | Vercel Queues در صورت دسترسی؛ در غیر این صورت adapter جایگزین مستند |
 | UI | React + Tailwind + shadcn/ui |
 | AI | adapterهای provider-independent؛ SDK فقط در لبهٔ مجاز |
-| احراز هویت | راه‌حل actively maintained سازگار با Next.js؛ Better Auth پس از بررسی رسمی |
+| احراز هویت | Better Auth با Drizzle adapter، تأیید ایمیل و نشست HttpOnly |
 | زبان محصول | فارسی پیش‌فرض، انگلیسی دوم |
 | Typography | وزیرمتن و Inter، self-hosted |
 | استقرار | Vercel + GitHub integration |
@@ -71,6 +69,15 @@ User
 ```
 
 هر entity مالکیت‌دار باید `workspace_id` صریح داشته باشد. Membership و نقش سمت سرور بررسی می‌شود و تمام queryهای tenant-aware با workspace scope اجرا می‌شوند. دانستن UUID یک رکورد نباید دسترسی ایجاد کند.
+
+## وضعیت فاز دو
+
+- Better Auth با email/password، verification، reset و veto کاربر غیرفعال فعال است.
+- workspace، membership، invitation، quota و audit log با تراکنش‌های واقعی مدیریت می‌شوند.
+- invitation token و API key فقط به‌صورت SHA-256 هش ذخیره می‌شوند.
+- repositoryهای tenant-aware برای project، document، conversation و API key پیاده‌سازی شده‌اند.
+- schema اولیه شامل ۳۱ جدول و pgvector است؛ migration از `drizzle/` اجرا می‌شود.
+- driver Neon سرورلس transaction پشتیبانی می‌کند؛ driver HTTP قدیمی استفاده نمی‌شود.
 
 ## جریان ingestion
 
