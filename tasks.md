@@ -120,7 +120,19 @@
 - [x] chunk explorer و نمایش وضعیت واقعی
 - [x] تست unit برای parser/normalizer/chunker و تست integration
 - [x] اجرای تست، build و مستندسازی
-- [ ] کامیت و پوش فاز چهار
+- [x] کامیت و پوش فاز چهار
+
+### گزارش فاز چهار — ۲۰۲۶/۱۱/۳۰ (۱۴۰۵/۰۹/۰۹)
+
+- registry مستقل و هشت استخراج‌گر PDF، DOCX، TXT، Markdown، HTML، CSV، JSON و XML با محدودسازی صفحه، عمق ساختار، تعداد بلوک/ردیف/ستون و اندازهٔ بایگانی پیاده‌سازی شد.
+- نرمال‌سازی Unicode فارسی/عربی غیرمخرب، حفظ فاصلهٔ بلوک‌های preformatted و چهار استراتژی chunking ثابت، recursive، paragraph و heading-aware با metadata منبع، صفحه، عنوان و token estimate فعال شد.
+- migration فاز چهار ارتباط chunk با embedding profile، index مربوطه و قید مثبت‌بودن token count را اضافه کرد؛ chunkهای حذف‌شده از snapshot پروفایل فعال استفاده می‌کنند.
+- سرویس ingestion با scope کامل workspace، قفل ردیف سند، idempotency، بازیابی job قدیمی، attempt fencing، stage/event/audit و خطاهای امن فارسی/انگلیسی پیاده‌سازی و با PostgreSQL واقعی تست شد.
+- APIهای شروع پردازش و فهرست صفحه‌بندی‌شدهٔ chunkها به‌همراه chunk explorer راست‌به‌چپ/چپ‌به‌راست با وضعیت واقعی، loading/empty/error و نمایش metadata فعال شدند.
+- `format:check`، `lint`، `typecheck`، ۷۴ تست واحد، ۳۴ تست integration روی PostgreSQL واقعی، `db:check`، ۹ تست Playwright با Chrome و build Production موفق بودند.
+- تست‌های regression برای هم‌زمانی بین استراتژی‌ها، بازیابی job معوق، جلوگیری از بازنویسی اجرای قدیمی، محدودیت parser و حفظ whitespace داخلی preformatted اضافه شدند.
+- embedding، vector search و OCR هنوز اجرا نشده‌اند و در فازهای بعدی قرار دارند؛ هیچ Secret واقعی، دادهٔ mock production یا ادعای استقرار روی `studio.webiro.ir` ثبت نشد.
+- انتشار فاز چهار با کامیت `e1d0b49` و پوش موفق روی `origin/main` ثبت شد.
 
 ## فاز پنج — embedding و vector search
 
