@@ -39,6 +39,9 @@ export type DocumentItem = {
   fileSize: number
   status: DocumentStatus
   version: number
+  pageCount: number | null
+  chunkCount: number | null
+  errorCode: string | null
   createdAt: string
 }
 
@@ -107,6 +110,25 @@ export function knowledgeError(
     case "DOCUMENT_UPLOAD_PATH_MISMATCH":
     case "DOCUMENT_UPLOAD_INCONSISTENT":
       return copy.uploadInconsistent
+    case "DOCUMENT_INGESTION_IN_PROGRESS":
+      return copy.ingestionInProgress
+    case "DOCUMENT_INGESTION_TIMEOUT":
+      return copy.ingestionTimeout
+    case "DOCUMENT_INGESTION_FAILED":
+      return copy.ingestionFailed
+    case "DOCUMENT_NO_TEXT":
+      return copy.documentNoText
+    case "DOCUMENT_PAGE_LIMIT_EXCEEDED":
+      return copy.pageLimitExceeded
+    case "DOCUMENT_STRUCTURE_TOO_DEEP":
+    case "DOCUMENT_STRUCTURE_TOO_LARGE":
+      return copy.structureTooLarge
+    case "DOCUMENT_TEXT_INVALID_ENCODING":
+    case "DOCUMENT_CSV_INVALID":
+    case "DOCUMENT_JSON_INVALID":
+    case "DOCUMENT_XML_INVALID":
+    case "DOCUMENT_PARSE_FAILED":
+      return copy.invalidStructuredFile
     case "TENANT_RESOURCE_NOT_FOUND":
     case "BLOB_NOT_FOUND":
       return copy.notFound

@@ -43,6 +43,17 @@ export const completeUploadSchema = z.object({
   etag: z.string().trim().max(256).optional(),
 })
 
+export const ingestDocumentSchema = z.object({
+  strategy: z
+    .enum(["fixed", "recursive", "paragraph", "heading-aware"])
+    .optional(),
+})
+
+export const chunkQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(100),
+  offset: z.coerce.number().int().min(0).default(0),
+})
+
 export const workspaceIdSchema = z.string().uuid()
 export const documentIdSchema = z.string().uuid()
 

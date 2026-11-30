@@ -101,6 +101,9 @@ export default async function KnowledgePage({
         fileSize: document.fileSize,
         status: document.status,
         version: document.version,
+        pageCount: document.pageCount,
+        chunkCount: document.chunkCount,
+        errorCode: document.errorCode,
         createdAt: document.createdAt.toISOString(),
       }))}
       initialProjectId={initialProjectId}

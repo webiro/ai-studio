@@ -87,11 +87,24 @@ User
 - تشخیص تکراری per workspace/Knowledge Base با `pg_advisory_xact_lock` انجام می‌شود؛ تکمیل مجدد همان upload idempotent است.
 - حذف سند ابتدا soft-delete و audit را در دیتابیس ثبت می‌کند، سپس Blobها را پاک می‌کند؛ شکست پاکسازی با `blobCleanupPending` و audit قابل پیگیری است.
 - UI فارسی/انگلیسی کتابخانهٔ دانش، ساخت project/Knowledge Base، progress آپلود، فهرست اسناد، دانلود احرازشده و حذف تأییدشده فعال است.
-- schema اکنون ۳۲ جدول دارد؛ ingestion، chunking، embedding و jobهای پردازش در فازهای بعدی فعال می‌شوند.
+- schema اکنون ۳۲ جدول دارد؛ فاز چهار ستون `embedding_profile_id` و قیدهای chunk را بدون افزودن جدول اضافه کرد.
+
+## وضعیت فاز چهار
+
+- parser registry مستقل از orchestration، PDF، DOCX، TXT، Markdown، HTML، CSV، JSON و XML را پشتیبانی می‌کند.
+- متن خام برای audit/hash حفظ می‌شود؛ نرمال‌سازی Unicode، یe/ک/ه فارسی، ارقام ASCII، whitespace و ZWNJ فقط روی متن قابل پردازش اعمال می‌شود.
+- هر block می‌تواند صفحه، عنوان، سطح عنوان، نوع محتوا و منبع مبدأ مانند `pdf:page:1` یا `csv:row:2` داشته باشد.
+- چهار استراتژی `fixed`، `recursive`، `paragraph` و `heading-aware` خروجی‌های محدود به `maxChars` می‌سازند؛ overlap هیچ‌گاه از سقف اندازه عبور نمی‌کند.
+- ingestion با کلید `ingestion:<document>:v<version>:<strategy>` idempotent است؛ claim با row lock روی سند انجام می‌شود و اجرای فعال همان سند مستقل از استراتژی رد می‌شود.
+- jobهای فعال که بیش از دو دقیقه به‌روزرسانی نشده باشند با `DOCUMENT_INGESTION_TIMEOUT` بازیابی می‌شوند؛ همهٔ updateها با `attempt` همان اجرای محدود می‌شوند تا فرایند قدیمی نتواند job تازه را تغییر دهد.
+- job، event، document/version و chunkها با workspace scope به‌روزرسانی می‌شوند؛ chunk شامل index، content hash، token estimate و snapshot پروفایل embedding است.
+- محدودیت منابع parser شامل ۵۰۰ صفحهٔ PDF، عمق ۶۴ و ۵۰٬۰۰۰ block برای JSON/XML، ۵۰٬۰۰۰ ردیف و ۱٬۰۰۰ ستون برای CSV و ۱۰٬۰۰۰ entry/۱۰۰ مگابایت حجم بازشده برای DOCX است.
+- chunk explorer وضعیت واقعی، pagination، صفحه، عنوان، منبع، token estimate و پروفایل embedding را نمایش می‌دهد.
+- سند پس از این فاز «قطعه‌بندی‌شده» است؛ embedding، vector search و آمادگی جست‌وجو ادعا نمی‌شود.
 
 ## جریان ingestion
 
-وضعیت فعال فاز سه:
+جریان فعال تا فاز چهار:
 
 ```text
 Upload مجاز
@@ -99,24 +112,24 @@ Upload مجاز
   → Blob خصوصی
   → Server validation + SHA-256
   → Document + Version
+  → Ingestion job
+  → Parse + normalization
+  → Chunking
+  → Chunk persistence
+  → Chunked
 ```
 
 ادامهٔ مسیر هدف در فازهای بعدی:
 
 ```text
-Document + Version
-  → Job
-  → Extraction
-  → Normalization
-  → Language/Metadata
-  → Chunking
+Chunked
   → Embedding batch
   → pgvector persistence
   → Validation
-  → Ready
+  → Retrieval / RAG Ready
 ```
 
-هر مرحله input، output، status، duration و error ماندگار دارد. Jobها idempotent و قابل retry هستند. پردازش باید batchهای محدود داشته باشد و در یک request طولانی صدها فایل را پردازش نکند.
+هر مرحلهٔ job، event، status، timestamp و error ماندگار است. Jobها idempotent و قابل retry هستند. پردازش باید batchهای محدود داشته باشد و در یک request طولانی صدها فایل را پردازش نکند. اجرای ingestion فاز چهار داخل Route Handler با `maxDuration = 60` انجام می‌شود؛ انتقال آن به Workflows/Queues در فاز شش لازم است.
 
 ## مدل embedding و retrieval
 

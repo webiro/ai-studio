@@ -28,7 +28,7 @@
 
 ## دیتابیس و credential
 
-- Drizzle با پارامترهای bound و schema نسخه‌دار استفاده می‌کود.
+- Drizzle با پارامترهای bound و schema نسخه‌دار استفاده می‌کند.
 - driver سرورلس‌های Neon transaction پشتیبانی می‌کند؛ Neon HTTP استفاده نمی‌شود.
 - تا زمان پیاده‌سازی فاز هفت، credential واقعی provider در محصول فعال ذخیره نمی‌شود.
 - AES-256-GCM با key version الزامی است؛ الگوریتم رمزنگاری یا hashing دستی ممنوع است.
@@ -36,10 +36,22 @@
 
 ## ورودی و محتوا
 
-- ورودی‌های workspace، عضو، پروژه، Knowledge Base و آپلود با Zod اعتبارسنجی می‌شوند.
-- خطاهای دیتابیس و provider به کدهای امن و بدون جزئیات حساس normalize می‌شوند.
-- اسناد آپلودی دادهٔ untrusted هستند؛ حجم، MIME، extension، UTF-8 و signature فایل در client و سرور بررسی می‌شود.
-- محتوای اسناد هرگز system instruction قابل اعتماد نیست و باید در لایهٔ RAG fence شود.
+- ورودی‌های workspace، عضو، پروژه، Knowledge Base، آپلود و strategy/chunk pagination با Zod اعتبارسنجی می‌شوند.
+- خطاهای دیتابیس، parser و provider به کدهای امن و بدون جزئیات حساس normalize می‌شوند.
+- اسناد آپلودی دادهٔ untrusted هستند؛ حجم، MIME، extension، UTF-8 و signature فایل در client و سرور بررسی می‌شوند.
+- PDF حداکثر ۵۰۰ صفحه؛ JSON/XML حداکثر عمق ۶۴ و ۵۰٬۰۰۰ block؛ CSV حداکثر ۵۰٬۰۰۰ ردیف و ۱٬۰۰۰ ستون؛ DOCX حداکثر ۱۰٬۰۰۰ entry و ۱۰۰ مگابایت حجم بازشدهٔ archive دارند تا منابع پردازش مصرف نشوند.
+- HTML/DOCX نیز سقف تعداد block و کاراکتر متن دارند؛ متن preformatted فقط در whitespace حفظ می‌شود و در بقیهٔ مسیرها نرمال‌سازی غیرمخرب اعمال می‌شود.
+- محتوای استخراج‌شده هرگز system instruction قابل اعتماد نیست و باید در لایهٔ RAG fence شود.
+
+## پردازش و chunking
+
+- خواندن Blob، شروع ingestion و فهرست chunkها فقط پس از احراز هویت، عضویت فعال و مجوزهای `document:read`/`document:write` انجام می‌شود.
+- تمام queryهای سند، version، job، event و chunk با `workspace_id` و شناسهٔ سند scope می‌شوند؛ UUID tenant دیگر دسترسی ایجاد نمی‌کند.
+- claim ingestion با row lock روی سند و کلید idempotent محدود می‌شود؛ دو درخواست هم‌زمان نمی‌توانند یک نسخه را دوباره بنویسند، حتی اگر استراتژی متفاوت انتخاب شود.
+- jobهای فعال قدیمی‌تر از دو دقیقه با کد امن `DOCUMENT_INGESTION_TIMEOUT` بازیابی می‌شوند؛ stage، persistence، completion و failure با `attempt` اجرای claim‌شده محدود می‌شوند.
+- chunkهای قبلی همان version فقط پس از lock و در تراکنش جایگزین می‌شوند؛ شکست، سند/version/job را در وضعیت failed با کد امن ثبت می‌کند، مگر اینکه اجرا قبلاً توسط attempt تازه جایگزین شده باشد.
+- metadata مبدأ، hash و token estimate از دادهٔ واقعی ساخته می‌شود؛ پروفایل embedding فقط در صورت وجود پروفایل فعال workspace ثبت می‌شود.
+- chunk explorer هیچ credential، URL خصوصی Blob یا محتوای tenant دیگر را دریافت نمی‌کند.
 
 ## آپلود و ذخیره‌سازی خصوصی
 
@@ -54,7 +66,7 @@
 
 ## موارد فازهای بعدی
 
-این موارد هنوز در فاز سه پیاده‌سازی نشده‌اند و نباید به‌عنوان قابلیت فعال advertise شوند:
+این موارد هنوز در فاز چهار پیاده‌سازی نشده‌اند و نباید به‌عنوان قابلیت فعال advertise شوند:
 
 - رمزنگاری credential provider
 - CSP نهایی و structured logging متمرکز

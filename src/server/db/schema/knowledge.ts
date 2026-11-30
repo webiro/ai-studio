@@ -235,6 +235,10 @@ export const chunks = pgTable(
     content: text("content").notNull(),
     contentHash: text("content_hash").notNull(),
     tokenCount: integer("token_count"),
+    embeddingProfileId: uuid("embedding_profile_id").references(
+      () => embeddingProfiles.id,
+      { onDelete: "set null" },
+    ),
     metadata: jsonb("metadata").$type<Record<string, unknown>>(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -247,7 +251,12 @@ export const chunks = pgTable(
     ),
     index("chunks_workspace_idx").on(table.workspaceId, table.knowledgeBaseId),
     index("chunks_document_idx").on(table.documentId, table.chunkIndex),
+    index("chunks_embedding_profile_idx").on(table.embeddingProfileId),
     check("chunks_chunk_index_non_negative", sql`${table.chunkIndex} >= 0`),
+    check(
+      "chunks_token_count_positive",
+      sql`${table.tokenCount} is null or ${table.tokenCount} > 0`,
+    ),
   ],
 )
 

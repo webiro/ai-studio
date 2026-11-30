@@ -4,6 +4,10 @@ import { AuthorizationError } from "@/server/authorization/permissions"
 import { BlobStorageError } from "@/server/storage/vercel-blob"
 import { DocumentError } from "@/modules/documents/service"
 import { DocumentValidationError } from "@/modules/documents/file-validation"
+import {
+  DocumentIngestionError,
+  DocumentParseError,
+} from "@/modules/documents/ingestion/errors"
 
 const documentErrorStatus: Record<string, number> = {
   TENANT_RESOURCE_NOT_FOUND: 404,
@@ -23,6 +27,25 @@ const blobErrorStatus: Record<string, number> = {
   BLOB_METADATA_MISMATCH: 422,
   BLOB_READ_FAILED: 502,
   BLOB_DELETE_FAILED: 502,
+}
+
+const ingestionErrorStatus: Record<string, number> = {
+  TENANT_RESOURCE_NOT_FOUND: 404,
+  DOCUMENT_VERSION_NOT_FOUND: 409,
+  DOCUMENT_INGESTION_IN_PROGRESS: 409,
+  DOCUMENT_INGESTION_TIMEOUT: 409,
+  DOCUMENT_NO_TEXT: 422,
+  DOCUMENT_TEXT_INVALID_ENCODING: 422,
+  DOCUMENT_CSV_INVALID: 422,
+  DOCUMENT_JSON_INVALID: 422,
+  DOCUMENT_XML_INVALID: 422,
+  DOCUMENT_PAGE_LIMIT_EXCEEDED: 413,
+  DOCUMENT_STRUCTURE_TOO_DEEP: 422,
+  DOCUMENT_STRUCTURE_TOO_LARGE: 413,
+  DOCUMENT_PARSE_FAILED: 422,
+  BLOB_NOT_FOUND: 404,
+  BLOB_METADATA_MISMATCH: 422,
+  BLOB_READ_FAILED: 502,
 }
 
 export function documentErrorResponse(error: unknown) {
@@ -52,6 +75,20 @@ export function documentErrorResponse(error: unknown) {
     return NextResponse.json(
       { error: { code: error.code } },
       { status: blobErrorStatus[error.code] ?? 502 },
+    )
+  }
+
+  if (error instanceof DocumentParseError) {
+    return NextResponse.json(
+      { error: { code: error.code } },
+      { status: ingestionErrorStatus[error.code] ?? 422 },
+    )
+  }
+
+  if (error instanceof DocumentIngestionError) {
+    return NextResponse.json(
+      { error: { code: error.code } },
+      { status: ingestionErrorStatus[error.code] ?? 500 },
     )
   }
 

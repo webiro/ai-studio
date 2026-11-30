@@ -111,15 +111,15 @@
 
 ## فاز چهار — ingestion و chunking
 
-- [ ] parser registry مستقل از orchestration
-- [ ] استخراج PDF، DOCX، TXT، Markdown، HTML، CSV، JSON و XML
-- [ ] حفظ page/heading/source metadata و یکپارچگی Unicode فارسی/عربی
-- [ ] نرمال‌سازی غیرمخرب و استخراج metadata
-- [ ] chunking ثابت، recursive، paragraph و heading-aware
-- [ ] ذخیرهٔ chunk index، token estimate، content hash و embedding profile
-- [ ] chunk explorer و نمایش وضعیت واقعی
-- [ ] تست unit برای parser/normalizer/chunker و تست integration
-- [ ] اجرای تست، build و مستندسازی
+- [x] parser registry مستقل از orchestration
+- [x] استخراج PDF، DOCX، TXT، Markdown، HTML، CSV، JSON و XML
+- [x] حفظ page/heading/source metadata و یکپارچگی Unicode فارسی/عربی
+- [x] نرمال‌سازی غیرمخرب و استخراج metadata
+- [x] chunking ثابت، recursive، paragraph و heading-aware
+- [x] ذخیرهٔ chunk index، token estimate، content hash و embedding profile
+- [x] chunk explorer و نمایش وضعیت واقعی
+- [x] تست unit برای parser/normalizer/chunker و تست integration
+- [x] اجرای تست، build و مستندسازی
 - [ ] کامیت و پوش فاز چهار
 
 ## فاز پنج — embedding و vector search

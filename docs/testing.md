@@ -20,6 +20,11 @@
 - اعتبارسنجی نام، MIME، حجم و extension اسناد
 - signature فایل‌های PDF/DOCX/TXT/MD/HTML/CSV/JSON/XML
 - schema پروژه، Knowledge Base، آپلود و شناسه‌های tenant
+- نرمال‌سازی غیرمخرب Unicode فارسی/عربی و حفظ متن خام
+- parserهای هشت فرمت و metadata صفحه/عنوان/منبع
+- چهار استراتژی chunking، سقف اندازه، overlap، fallback عنوان‌دار، حفظ مقدمه و قطعهٔ کوتاه
+- متن بلند بدون separator، حفظ whitespace در preformatted و محدودیت ردیف/ستون CSV و حجم بازشدهٔ DOCX
+- token estimate، content hash و خطاهای ساختار/encoding/متن خالی
 
 ## پوشش Integration
 
@@ -39,6 +44,13 @@
 - پاکسازی فایل نامعتبر/منقضی و جلوگیری از حذف Blob مستانی با URL جعلی
 - دانلود مجاز viewer، حذف soft، وضعیت version و پیگیری شکست پاکسازی Blob
 - تبدیل برخوردهای هم‌زمان slug/نام به خطاهای پایدار
+- ذخیرهٔ واقعی chunk، stage/event job، audit و pagination ingestion
+- تغییر استراتژی و بازگشت به استراتژی قبلی با idempotency صحیح
+- بازیابی job قدیمی و افزایش attempt بدون بازنویسی نتیجه توسط اجرای قبلی
+- رد ingestion هم‌زمان برای استراتژی یکسان و متفاوت
+- اتصال جدیدترین پروفایل فعال embedding و ثبت snapshot آن روی chunk
+- ثبت وضعیت failed امن برای JSON عمیق و رد ingestion هم‌زمان
+- رد viewer/outsider در ingestion و chunk listing و جلوگیری از دسترسی cross-tenant
 
 تست‌ها fixtureهای خود را با شناسهٔ تصادفی ایجاد و در پایان پاک می‌کنند. `TEST_DATABASE_URL` باید فقط به دیتابیس آزمایشی قابل‌دump اشاره کند.
 
@@ -55,6 +67,8 @@
 - ساخت project و Knowledge Base از UI فارسی
 - رد پسوند فایل نامجاز و نمایش خطای Blob پیکربندی‌نشده
 - تعویض زبان در مسیر دانش و نبود horizontal overflow در موبایل
+- انتخاب استراتژی heading-aware، پردازش سند و نمایش پیام موفق واقعی
+- باز کردن chunk explorer و بررسی محتوا، source و heading در موبایل
 
 ## اجرای محلی
 

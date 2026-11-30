@@ -58,4 +58,4 @@
 
 ## توصیهٔ بعدی
 
-فاز یک تکمیل شده است: پوستهٔ Next.js، design system، فونت‌های self-hosted، i18n، RTL/LTR، theme و تست‌های مرورگر آماده‌اند. فاز دوم باید با Neon/Drizzle/pgvector، schema چندمستأجری، authentication و authorization شروع شود؛ تا پیش از آن هیچ دادهٔ production یا آمار نمایشی به UI اضافه نشود.
+فاز چهار تکمیل شده است: parser registry، نرمال‌سازی فارسی/عربی، چهار استراتژی chunking، ingestion tenant-aware و chunk explorer آماده‌اند. فاز پنج باید embedding provider-independent، اعتبارسنجی dimension، ذخیرهٔ pgvector و similarity/hybrid retrieval را اضافه کند؛ تا پیش از آن هیچ ادعای آمادهٔ جست‌وجو برای اسناد قطعه‌بندی‌شده مطرح نمی‌شود.

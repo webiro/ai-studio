@@ -1,6 +1,6 @@
 # Webiro AI Studio
 
-> **وضعیت:** فاز سه (ذخیره‌سازی خصوصی و مدیریت اسناد) تکمیل و معتبرسازی شده است. دامنهٔ هدف `studio.webiro.ir` است، زبان پیش‌فرض فارسی و فونت فارسی وزیرمتن است. این نسخه هنوز روی دامنهٔ production مستقر نشده است.
+> **وضعیت:** فاز چهار (پردازش اسناد و chunking) تکمیل و معتبرسازی شده است. دامنهٔ هدف `studio.webiro.ir` است، زبان پیش‌فرض فارسی و فونت فارسی وزیرمتن است. این نسخه هنوز روی دامنهٔ production مستقر نشده است.
 
 پلتفرم مدیریت دانش و اجرای دستیارهای RAG چندمستأجری با تمرکز بر اسناد فارسی، پاسخ‌های مستند به منبع و جداسازی واقعی فضای کاری. مسیر مهاجرت و معیار پذیرش هر فاز در `tasks.md` ثبت شده است.
 
@@ -22,9 +22,14 @@
 - اعتبارسنجی حجم، MIME، extension، signature و checksum سمت سرور
 - تشخیص سند تکراری با advisory lock و نهایی‌سازی idempotent
 - کتابخانهٔ واقعی project/Knowledge Base/سند با دانلود احرازشده و حذف نرم
+- parser registry برای PDF، DOCX، TXT، Markdown، HTML، CSV، JSON و XML
+- نرمال‌سازی غیرمخرب Unicode فارسی/عربی با حفظ متن خام و metadata صفحه/عنوان/منبع
+- chunking ثابت، recursive، paragraph و heading-aware با token estimate و content hash
+- job واقعی ingestion با idempotency، stage/event، retry attempt و ثبت audit
+- chunk explorer با pagination، وضعیت واقعی سند و نمایش metadata هر قطعه
 - بدون آمار ساختگی، دادهٔ mock یا پیام success صوری
 
-ماژول‌های پردازش، embedding، RAG و Public API در فازهای بعدی به این پایه متصل می‌شوند.
+سند پس از ingestion وضعیت «قطعه‌بندی‌شده» می‌گیرد؛ این وضعیت به معنی آمادهٔ جست‌وجو نیست. embedding، retrieval، RAG و Public API در فازهای بعدی به این پایه متصل می‌شوند.
 
 ## پشتهٔ فعال
 
@@ -93,6 +98,7 @@ corepack pnpm format
 corepack pnpm format:check
 corepack pnpm lint
 corepack pnpm typecheck
+corepack pnpm db:check
 corepack pnpm test
 corepack pnpm build
 ```
@@ -151,4 +157,4 @@ legacy/         # آرشیو کد قبلی تا زمان cut-over
 - `docs/architecture.md`: معماری Vercel-first
 - `docs/development.md`: راهنمای اجرا و migration
 - `docs/security.md`: مدل امنیتی و مرزهای اعتماد
-- `docs/testing.md`: قراردادهای تست و پوشش فازهای دو و سه
+- `docs/testing.md`: قراردادهای تست و پوشش فازهای دو تا چهار

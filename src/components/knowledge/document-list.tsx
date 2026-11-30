@@ -5,10 +5,15 @@ import {
   AlertCircleIcon,
   DownloadIcon,
   FileTextIcon,
+  LayersIcon,
+  LoaderCircleIcon,
+  PlayIcon,
   Trash2Icon,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
+import type { ChunkStrategy } from "@/modules/documents/ingestion/types"
+import { ChunkExplorer } from "./chunk-explorer"
 import {
   apiRequest,
   formatBytes,
@@ -17,6 +22,7 @@ import {
   type DocumentStatus,
   type KnowledgeBaseItem,
   KnowledgeApiError,
+  inputClassName,
   knowledgeError,
 } from "./knowledge-shared"
 import type { Dictionary } from "@/i18n"
@@ -59,6 +65,18 @@ export function DocumentList({
     message: string
   } | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [chunkDocument, setChunkDocument] = useState<DocumentItem | null>(null)
+  const [pendingIngestId, setPendingIngestId] = useState<string | null>(null)
+  const [ingestError, setIngestError] = useState<{
+    id: string
+    message: string
+  } | null>(null)
+  const [strategies, setStrategies] = useState<Record<string, ChunkStrategy>>(
+    {},
+  )
+  const numberFormatter = new Intl.NumberFormat(
+    locale === "fa" ? "fa-IR" : "en-US",
+  )
   const knowledgeBaseNames = new Map(
     knowledgeBases.map((knowledgeBase) => [
       knowledgeBase.id,
@@ -89,6 +107,36 @@ export function DocumentList({
       })
     } finally {
       setPendingDeleteId(null)
+    }
+  }
+
+  async function processDocument(document: DocumentItem) {
+    setPendingIngestId(document.id)
+    setIngestError(null)
+    setSuccessMessage(null)
+
+    try {
+      await apiRequest<{ document: { id: string }; chunkCount: number }>(
+        `/api/documents/${document.id}/ingest?workspace=${encodeURIComponent(workspaceId)}`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            strategy: strategies[document.id] ?? "recursive",
+          }),
+        },
+      )
+      setSuccessMessage(copy.processSuccess)
+      onChanged()
+    } catch (error) {
+      setIngestError({
+        id: document.id,
+        message: knowledgeError(
+          error instanceof KnowledgeApiError ? error.code : undefined,
+          dictionary,
+        ),
+      })
+    } finally {
+      setPendingIngestId(null)
     }
   }
 
@@ -124,6 +172,20 @@ export function DocumentList({
           }[document.status]
           const isConfirming = confirmDeleteId === document.id
           const isPending = pendingDeleteId === document.id
+          const isIngesting =
+            pendingIngestId === document.id || document.status === "processing"
+          const canProcess =
+            canWrite &&
+            document.status !== "processing" &&
+            document.status !== "deleted"
+          const canViewChunks =
+            document.status === "indexed" || (document.chunkCount ?? 0) > 0
+          const rowError =
+            ingestError?.id === document.id
+              ? ingestError.message
+              : document.status === "failed" && document.errorCode
+                ? knowledgeError(document.errorCode, dictionary)
+                : null
 
           return (
             <li key={document.id} className="p-4">
@@ -147,12 +209,30 @@ export function DocumentList({
                       </span>
                       <span>{formatBytes(document.fileSize, locale)}</span>
                       <span>
-                        {copy.version} {document.version}
+                        {copy.version}{" "}
+                        {numberFormatter.format(document.version)}
                       </span>
+                      {document.chunkCount !== null ? (
+                        <span>
+                          {copy.chunkCount}:{" "}
+                          {numberFormatter.format(document.chunkCount)}
+                        </span>
+                      ) : null}
+                      {document.pageCount !== null ? (
+                        <span>
+                          {copy.pageCount}:{" "}
+                          {numberFormatter.format(document.pageCount)}
+                        </span>
+                      ) : null}
                     </p>
                     <p className="text-muted-foreground mt-1 text-xs">
                       {formatDate(document.createdAt, locale)}
                     </p>
+                    {rowError ? (
+                      <p role="alert" className="text-destructive mt-2 text-xs">
+                        {rowError}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
 
@@ -160,6 +240,67 @@ export function DocumentList({
                   <Badge variant={statusVariants[document.status]}>
                     {statusLabel}
                   </Badge>
+                  {canViewChunks ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-11 sm:min-h-9"
+                      onClick={() => setChunkDocument(document)}
+                      aria-label={`${copy.viewChunks}: ${document.originalName}`}
+                    >
+                      <LayersIcon aria-hidden="true" />
+                      <span className="hidden sm:inline">
+                        {copy.viewChunks}
+                      </span>
+                    </Button>
+                  ) : null}
+                  {canProcess ? (
+                    <>
+                      <select
+                        aria-label={`${copy.strategy}: ${document.originalName}`}
+                        className={`${inputClassName} h-9 w-32`}
+                        value={strategies[document.id] ?? "recursive"}
+                        disabled={isIngesting}
+                        onChange={(event) =>
+                          setStrategies((current) => ({
+                            ...current,
+                            [document.id]: event.target.value as ChunkStrategy,
+                          }))
+                        }
+                      >
+                        <option value="fixed">{copy.strategyFixed}</option>
+                        <option value="recursive">
+                          {copy.strategyRecursive}
+                        </option>
+                        <option value="paragraph">
+                          {copy.strategyParagraph}
+                        </option>
+                        <option value="heading-aware">
+                          {copy.strategyHeadingAware}
+                        </option>
+                      </select>
+                      <Button
+                        type="button"
+                        size="sm"
+                        className="min-h-11 sm:min-h-9"
+                        disabled={isIngesting}
+                        onClick={() => void processDocument(document)}
+                      >
+                        {isIngesting ? (
+                          <LoaderCircleIcon
+                            className="animate-spin"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <PlayIcon aria-hidden="true" />
+                        )}
+                        <span className="hidden sm:inline">
+                          {isIngesting ? copy.processingAction : copy.process}
+                        </span>
+                      </Button>
+                    </>
+                  ) : null}
                   <a
                     href={`/api/documents/${document.id}/download?workspace=${encodeURIComponent(workspaceId)}`}
                     className={cn(
@@ -253,6 +394,15 @@ export function DocumentList({
           )
         })}
       </ul>
+      {chunkDocument ? (
+        <ChunkExplorer
+          document={chunkDocument}
+          workspaceId={workspaceId}
+          locale={locale}
+          dictionary={dictionary}
+          onClose={() => setChunkDocument(null)}
+        />
+      ) : null}
     </div>
   )
 }
