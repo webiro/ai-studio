@@ -79,13 +79,33 @@ User
 - schema اولیه شامل ۳۱ جدول و pgvector است؛ migration از `drizzle/` اجرا می‌شود.
 - driver Neon سرورلس transaction پشتیبانی می‌کند؛ driver HTTP قدیمی استفاده نمی‌شود.
 
+## وضعیت فاز سه
+
+- `document_uploads` جلسهٔ آپلود پیش از صدور token ذخیره می‌کند؛ workspace، project، Knowledge Base، کاربر، مسیر، MIME، حجم و انقضا در DB ماندگارند.
+- مرورگر با `@vercel/blob/client` فایل را مستقیماً در Blob خصوصی بارگذاری می‌کند؛ token فقط پس از احراز هویت، مجوز `document:write` و تطبیق مالکیت صادر می‌شود.
+- نهایی‌سازی سمت سرور metadata واقعی Blob، اندازه، MIME، signature و SHA-256 را بررسی می‌کند و فایل نامعتبر را پاک می‌کند.
+- تشخیص تکراری per workspace/Knowledge Base با `pg_advisory_xact_lock` انجام می‌شود؛ تکمیل مجدد همان upload idempotent است.
+- حذف سند ابتدا soft-delete و audit را در دیتابیس ثبت می‌کند، سپس Blobها را پاک می‌کند؛ شکست پاکسازی با `blobCleanupPending` و audit قابل پیگیری است.
+- UI فارسی/انگلیسی کتابخانهٔ دانش، ساخت project/Knowledge Base، progress آپلود، فهرست اسناد، دانلود احرازشده و حذف تأییدشده فعال است.
+- schema اکنون ۳۲ جدول دارد؛ ingestion، chunking، embedding و jobهای پردازش در فازهای بعدی فعال می‌شوند.
+
 ## جریان ingestion
+
+وضعیت فعال فاز سه:
 
 ```text
 Upload مجاز
-  → Validation
+  → Upload session + token محدود
   → Blob خصوصی
-  → Document + Job
+  → Server validation + SHA-256
+  → Document + Version
+```
+
+ادامهٔ مسیر هدف در فازهای بعدی:
+
+```text
+Document + Version
+  → Job
   → Extraction
   → Normalization
   → Language/Metadata

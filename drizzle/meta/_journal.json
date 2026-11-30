@@ -8,6 +8,13 @@
       "when": 1795996966827,
       "tag": "0000_keen_warlock",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796000190956,
+      "tag": "0001_huge_bloodstrike",
+      "breakpoints": true
     }
   ]
 }

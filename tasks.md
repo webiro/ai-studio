@@ -85,15 +85,28 @@
 
 ## فاز سه — ذخیره‌سازی و مدیریت اسناد
 
-- [ ] پیکربندی Vercel Blob خصوصی
-- [ ] صدور upload token فقط پس از احراز هویت و بررسی workspace/KB
-- [ ] آپلود مستقیم با progress و خطا
-- [ ] اعتبارسنجی حجم، MIME، extension و file signature
-- [ ] نام‌گذاری امن، checksum و تشخیص تکراری
-- [ ] کتابخانهٔ اسناد، جزئیات، وضعیت پردازش و حذف امن
-- [ ] تست دسترسی غیرمجاز، فایل نامعتبر و duplicate
-- [ ] اجرای تست، build و مستندسازی
+- [x] پیکربندی Vercel Blob خصوصی
+- [x] صدور upload token فقط پس از احراز هویت و بررسی workspace/KB
+- [x] آپلود مستقیم با progress و خطا
+- [x] اعتبارسنجی حجم، MIME، extension و file signature
+- [x] نام‌گذاری امن، checksum و تشخیص تکراری
+- [x] کتابخانهٔ اسناد، جزئیات، وضعیت پردازش و حذف امن
+- [x] تست دسترسی غیرمجاز، فایل نامعتبر و duplicate
+- [x] اجرای تست، build و مستندسازی
 - [ ] کامیت و پوش فاز سه
+
+### گزارش فاز سه — ۲۰۲۶/۱۱/۳۰ (۱۴۰۵/۰۹/۰۹)
+
+- migration فاز سه جدول `document_uploads` را با مسیر یکتا، وضعیت، انقضا، failure code و indexهای tenant اضافه کرد؛ schema اکنون ۳۲ جدول دارد.
+- آپلود مستقیم مرورگر به Vercel Blob خصوصی با جلسهٔ DB، token محدود به مسیر/MIME/حجم/مهلت و callback نهایی‌سازی سمت سرور پیاده‌سازی شد.
+- اعتبارسنجی نام، extension، MIME، حجم، UTF-8 و signature فایل‌های PDF/DOCX/TXT/MD/HTML/CSV/JSON/XML فعال شد؛ SHA-256 فقط از bytes واقعی Blob محاسبه می‌شود.
+- تشخیص تکراری با advisory lock، تکمیل idempotent، پاکسازی فایل نامعتبر و جلوگیری از حذف Blob مستانی با URL جعلی پیاده‌سازی و تست شد.
+- برخوردهای هم‌زمان slug پروژه و نام Knowledge Base به خطاهای پایدار تبدیل شدند؛ حذف سند ابتدا soft-delete و audit را ثبت می‌کند و شکست پاکسازی Blob قابل پیگیری است.
+- کتابخانهٔ دانش با ساخت project/Knowledge Base، انتخاب workspace، progress آپلود، فهرست واقعی اسناد، دانلود احرازشده، حذف تأییدشده و پیام‌های fa/en فعال شد.
+- `format:check`، `lint`، `typecheck`، ۵۰ تست واحد، ۲۵ تست integration روی PostgreSQL واقعی، ۸ تست Playwright با Chrome، `db:check` و build Production موفق بودند.
+- رابط در فارسی/انگلیسی، RTL/LTR، تم تاریک و عرض موبایل ۳۹۰ پیکسل بررسی شد؛ fixtureهای موقت مرورگر از دیتابیس آزمایشی پاک شدند.
+- آپلود واقعی با token production در این فاز انجام نشد؛ رفتار adapter با Blob mock کنترل‌شده و خطای «پیکربندی نشده» پوشش داده شد و smoke test زندهٔ Blob در فاز دوازده الزامی است.
+- هیچ Secret واقعی یا ادعای استقرار روی `studio.webiro.ir` ثبت نشد.
 
 ## فاز چهار — ingestion و chunking
 

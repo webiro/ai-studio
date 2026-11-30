@@ -36,17 +36,27 @@
 
 ## ورودی و محتوا
 
-- ورودی‌های workspace و عضو با Zod اعتبارسنجی می‌شوند.
+- ورودی‌های workspace، عضو، پروژه، Knowledge Base و آپلود با Zod اعتبارسنجی می‌شوند.
 - خطاهای دیتابیس و provider به کدهای امن و بدون جزئیات حساس normalize می‌شوند.
-- اسناد آپلودی در فازهای بعدی untrusted هستند؛ MIME، extension، حجم و signature باید بررسی شود.
+- اسناد آپلودی دادهٔ untrusted هستند؛ حجم، MIME، extension، UTF-8 و signature فایل در client و سرور بررسی می‌شود.
 - محتوای اسناد هرگز system instruction قابل اعتماد نیست و باید در لایهٔ RAG fence شود.
+
+## آپلود و ذخیره‌سازی خصوصی
+
+- Blobها با `access: private` ساخته می‌شوند و token فقط در environment سرور قرار می‌گیرد.
+- پیش از صدور token، احراز هویت، عضویت فعال، مجوز `document:write`، مالکیت upload و ارتباط workspace/project/Knowledge Base بررسی می‌شود.
+- token به مسیر ساختگی از DB، MIME مجاز، حجم دقیق، مهلت حداکثر ۱۰ دقیقه و عدم overwrite محدود است.
+- نهایی‌سازی فقط با pathname واقعی Blob مطابق جلسه انجام می‌شود؛ SHA-256 روی bytes خوانده‌شده در سرور محاسبه می‌شود.
+- پیش از پاکسازی یک Blob، pathname واقعی آن دوباره بررسی می‌شود تا URL ارسالی client نتواند فایل مستانی را حذف کند.
+- فایل نامعتبر یا تکراری best-effort پاک می‌شود و وضعیت upload به failed/expired ثبت می‌گردد.
+- حذف سند soft-delete و audit را پیش از پاکسازی Blob ثبت می‌کند؛ شکست پاکسازی با metadata و audit قابل پیگیری است.
+- دانلود فقط پس از بررسی `document:read` و scope کردن سند با workspace انجام می‌شود.
 
 ## موارد فازهای بعدی
 
-این موارد هنوز در فاز دو پیاده‌سازی نشده‌اند و نباید به‌عنوان قابلیت فعال advertise شوند:
+این موارد هنوز در فاز سه پیاده‌سازی نشده‌اند و نباید به‌عنوان قابلیت فعال advertise شوند:
 
 - رمزنگاری credential provider
-- Vercel Blob خصوصی و upload token
 - CSP نهایی و structured logging متمرکز
 - prompt injection defense در RAG
 - Public API scope و rate limit اختصاصی

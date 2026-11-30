@@ -1,6 +1,6 @@
 # Webiro AI Studio
 
-> **وضعیت:** فاز دو (دیتابیس، احراز هویت و جداسازی workspace) تکمیل و معتبرسازی شده است. دامنهٔ هدف `studio.webiro.ir` است، زبان پیش‌فرض فارسی و فونت فارسی وزیرمتن است. این نسخه هنوز روی دامنهٔ production مستقر نشده است.
+> **وضعیت:** فاز سه (ذخیره‌سازی خصوصی و مدیریت اسناد) تکمیل و معتبرسازی شده است. دامنهٔ هدف `studio.webiro.ir` است، زبان پیش‌فرض فارسی و فونت فارسی وزیرمتن است. این نسخه هنوز روی دامنهٔ production مستقر نشده است.
 
 پلتفرم مدیریت دانش و اجرای دستیارهای RAG چندمستأجری با تمرکز بر اسناد فارسی، پاسخ‌های مستند به منبع و جداسازی واقعی فضای کاری. مسیر مهاجرت و معیار پذیرش هر فاز در `tasks.md` ثبت شده است.
 
@@ -17,10 +17,14 @@
 - مدیریت نقش و وضعیت اعضا با مرزهای owner/admin سمت سرور
 - authorization متمرکز و repositoryهای tenant-aware برای project/document/conversation/API key
 - API key با هش SHA-256 و نمایش کلید خام فقط در لحظهٔ ایجاد
-- schema کامل ۳۱ جدول، pgvector و migration نسخه‌دار Drizzle
+- schema کامل ۳۲ جدول، pgvector و migration نسخه‌دار Drizzle
+- Vercel Blob خصوصی با upload session، token محدود و آپلود مستقیم مرورگر
+- اعتبارسنجی حجم، MIME، extension، signature و checksum سمت سرور
+- تشخیص سند تکراری با advisory lock و نهایی‌سازی idempotent
+- کتابخانهٔ واقعی project/Knowledge Base/سند با دانلود احرازشده و حذف نرم
 - بدون آمار ساختگی، دادهٔ mock یا پیام success صوری
 
-ماژول‌های اسناد، embedding، RAG و Public API در فازهای بعدی به این پایه متصل می‌شوند.
+ماژول‌های پردازش، embedding، RAG و Public API در فازهای بعدی به این پایه متصل می‌شوند.
 
 ## پشتهٔ فعال
 
@@ -37,7 +41,7 @@
 | Email | Resend HTTP API |
 | Unit/integration test | Vitest |
 | E2E | Playwright |
-| Target storage | Vercel Blob خصوصی |
+| Storage | Vercel Blob خصوصی |
 | Target orchestration | Vercel Workflows / Queues |
 
 ## اجرای محلی
@@ -61,6 +65,7 @@ DATABASE_URL=postgresql://user:password@127.0.0.1:5432/webiro
 DATABASE_URL_UNPOOLED=postgresql://user:password@127.0.0.1:5432/webiro
 RESEND_API_KEY=<resend-key>
 EMAIL_FROM=Webiro <no-reply@example.com>
+BLOB_READ_WRITE_TOKEN=<vercel-blob-token>
 ```
 
 سپس:
@@ -74,7 +79,10 @@ corepack pnpm dev
 - انگلیسی: `http://localhost:3000/en`
 - ورود: `http://localhost:3000/fa/sign-in`
 - workspace: `http://localhost:3000/fa/workspace`
+- کتابخانهٔ دانش: `http://localhost:3000/fa/knowledge`
 - سلامت سرویس: `http://localhost:3000/api/health`
+
+بدون `BLOB_READ_WRITE_TOKEN` سایر بخش‌ها فعال‌اند، اما ایجاد جلسه آپلود با خطای صریح «ذخیره‌سازی فایل هنوز پیکربندی نشده است» رد می‌شود.
 
 در Production مقدار `DATABASE_DRIVER` را حذف کنید تا driver سرورلس‌های Neon با پشتیبانی transaction استفاده شود. Secretها هرگز در Git ثبت نمی‌شوند.
 
@@ -109,7 +117,7 @@ TEST_DATABASE_URL='postgresql://user:password@127.0.0.1:5432/webiro_test' \
 
 ```text
 src/
-  app/          # App Router، API و صفحات احراز هویت/workspace
+  app/          # App Router، API و صفحات احراز هویت/workspace/دانش
   components/   # پوسته، dashboard و اجزای UI
   modules/      # منطق دامنه و Server Actionها
   server/       # auth، db، authorization و repositories
@@ -143,4 +151,4 @@ legacy/         # آرشیو کد قبلی تا زمان cut-over
 - `docs/architecture.md`: معماری Vercel-first
 - `docs/development.md`: راهنمای اجرا و migration
 - `docs/security.md`: مدل امنیتی و مرزهای اعتماد
-- `docs/testing.md`: قراردادهای تست و پوشش فاز دو
+- `docs/testing.md`: قراردادهای تست و پوشش فازهای دو و سه

@@ -26,6 +26,13 @@ export const documentStatusEnum = pgEnum("document_status", [
   "deleted",
 ])
 
+export const documentUploadStatusEnum = pgEnum("document_upload_status", [
+  "pending",
+  "completed",
+  "failed",
+  "expired",
+])
+
 export const jobTypeEnum = pgEnum("job_type", [
   "ingestion",
   "reindex",
@@ -130,6 +137,50 @@ export const documents = pgTable(
     index("documents_sha256_idx").on(table.workspaceId, table.sha256),
     check("documents_file_size_positive", sql`${table.fileSize} > 0`),
     check("documents_version_positive", sql`${table.version} > 0`),
+  ],
+)
+
+export const documentUploads = pgTable(
+  "document_uploads",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    knowledgeBaseId: uuid("knowledge_base_id")
+      .notNull()
+      .references(() => knowledgeBases.id, { onDelete: "cascade" }),
+    uploadedByUserId: text("uploaded_by_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    originalName: text("original_name").notNull(),
+    blobPath: text("blob_path").notNull(),
+    mimeType: text("mime_type").notNull(),
+    extension: text("extension").notNull(),
+    fileSize: bigint("file_size", { mode: "number" }).notNull(),
+    status: documentUploadStatusEnum("status").notNull().default("pending"),
+    failureCode: text("failure_code"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("document_uploads_blob_path_unique").on(table.blobPath),
+    index("document_uploads_workspace_status_idx").on(
+      table.workspaceId,
+      table.status,
+    ),
+    index("document_uploads_user_idx").on(
+      table.uploadedByUserId,
+      table.createdAt,
+    ),
+    index("document_uploads_expires_idx").on(table.expiresAt),
+    check("document_uploads_file_size_positive", sql`${table.fileSize} > 0`),
   ],
 )
 
@@ -348,6 +399,7 @@ export const ingestionJobEvents = pgTable(
 
 export type KnowledgeBase = typeof knowledgeBases.$inferSelect
 export type Document = typeof documents.$inferSelect
+export type DocumentUpload = typeof documentUploads.$inferSelect
 export type DocumentVersion = typeof documentVersions.$inferSelect
 export type Chunk = typeof chunks.$inferSelect
 export type EmbeddingGeneration = typeof embeddingGenerations.$inferSelect

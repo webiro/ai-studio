@@ -17,12 +17,15 @@
 - mount مسیر Better Auth
 - ارسال متن ایمیل، نبود تنظیم و normalize خطای Resend
 - سلامت سرویس، i18n و utilityها
+- اعتبارسنجی نام، MIME، حجم و extension اسناد
+- signature فایل‌های PDF/DOCX/TXT/MD/HTML/CSV/JSON/XML
+- schema پروژه، Knowledge Base، آپلود و شناسه‌های tenant
 
 ## پوشش Integration
 
 تست‌های PostgreSQL واقعی اجرا می‌شوند و شامل موارد زیر‌اند:
 
-- وجود pgvector و schema نسخه‌دار با حداقل ۳۱ جدول
+- وجود pgvector و schema نسخه‌دار با حداقل ۳۲ جدول
 - اعمال قید تطابق `dimensions` با `vector_dims`
 - جلوگیری از خواندن project/document/conversation/API key بین tenantها
 - جلوگیری از ایجاد document/conversation با منابع tenant دیگر
@@ -31,6 +34,11 @@
 - رد membership معلق و کاربر غیرفعال
 - پذیرش دعوت فقط برای ایمیل دعوت‌شده و رد replay
 - مرز نقش owner/admin و جلوگیری از self-update
+- محدود بودن token آپلود به مسیر، MIME، حجم، مهلت و مالکیت جلسه
+- محاسبهٔ SHA-256 سمت سرور، idempotency و تشخیص تکراری هم‌زمان
+- پاکسازی فایل نامعتبر/منقضی و جلوگیری از حذف Blob مستانی با URL جعلی
+- دانلود مجاز viewer، حذف soft، وضعیت version و پیگیری شکست پاکسازی Blob
+- تبدیل برخوردهای هم‌زمان slug/نام به خطاهای پایدار
 
 تست‌ها fixtureهای خود را با شناسهٔ تصادفی ایجاد و در پایان پاک می‌کنند. `TEST_DATABASE_URL` باید فقط به دیتابیس آزمایشی قابل‌دump اشاره کند.
 
@@ -43,6 +51,10 @@
 - ورود با حساب verified واقعی
 - ساخت workspace از رابط فارسی
 - صدور invitation و نمایش پیوند واقعی
+- redirect کاربر ناشناس از کتابخانهٔ دانش و رد API ناشناس
+- ساخت project و Knowledge Base از UI فارسی
+- رد پسوند فایل نامجاز و نمایش خطای Blob پیکربندی‌نشده
+- تعویض زبان در مسیر دانش و نبود horizontal overflow در موبایل
 
 ## اجرای محلی
 
@@ -54,7 +66,7 @@ TEST_DATABASE_URL='postgresql://user:password@127.0.0.1:5432/webiro_test' \
   PLAYWRIGHT_CHANNEL=chrome corepack pnpm test:e2e
 ```
 
-اگر CDN پلی‌رایت مسدود باشد، Chrome نصب‌شده با `PLAYWRIGHT_CHANNEL=chrome` استفاده می‌شود. تست E2E-auth در نبود `TEST_DATABASE_URL` skip می‌شود؛ بنابراین این تست‌ها فقط با دیتابیس آزمایشی «پاسشده» محسوب می‌شوند.
+اگر CDN پلی‌رایت مسدود باشد، Chrome نصب‌شده با `PLAYWRIGHT_CHANNEL=chrome` استفاده می‌شود. برای اجرای تست‌ها روی سرور در حال اجرا، `PLAYWRIGHT_BASE_URL` تنظیم شود تا Playwright سرور جدید نسازد. تست E2E-auth در نبود `TEST_DATABASE_URL` skip می‌شود؛ بنابراین این تست‌ها فقط با دیتابیس آزمایشی «پاسشده» محسوب می‌شوند.
 
 ## قواعد Definition of Done
 

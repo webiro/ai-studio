@@ -49,7 +49,7 @@ const navigation = [
     key: "knowledge",
     href: "/knowledge",
     icon: DatabaseIcon,
-    available: false,
+    available: true,
   },
   { key: "assistants", href: "/assistants", icon: BotIcon, available: false },
   {
@@ -109,6 +109,7 @@ function ShellFrame({ children, locale, dictionary }: ShellProps) {
   )
 
   const isWorkspaceRoute = pathname.startsWith(`${overviewHref}/workspace`)
+  const isKnowledgeRoute = pathname.startsWith(`${overviewHref}/knowledge`)
 
   return (
     <div className="bg-background min-h-svh">
@@ -155,7 +156,9 @@ function ShellFrame({ children, locale, dictionary }: ShellProps) {
               <p className="truncate text-sm font-medium">
                 {isWorkspaceRoute
                   ? dictionary.nav.workspace
-                  : dictionary.nav.overview}
+                  : isKnowledgeRoute
+                    ? dictionary.nav.knowledge
+                    : dictionary.nav.overview}
               </p>
               <p className="text-muted-foreground hidden truncate text-xs sm:block">
                 {dictionary.brand.workspace}

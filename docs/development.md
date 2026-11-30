@@ -7,6 +7,7 @@
 - PostgreSQL 16 با extension نسخه‌دار `vector`
 - Neon PostgreSQL برای Production
 - Resend برای ایمیل تأیید و بازیابی گذرواژه
+- `BLOB_READ_WRITE_TOKEN` از Vercel Blob برای آپلود واقعی؛ بدون آن UI خطای پیکربندی را نمایش می‌دهد
 
 ## راه‌اندازی
 
@@ -35,6 +36,8 @@ corepack pnpm dev
 - `server/authorization`: نقش‌ها و مجوزهای متمرکز workspace
 - `server/repositories`: دسترسی tenant-aware با `workspace_id` در هر query
 - `server/db`: client، schema و migration
+- `server/storage`: adapter خصوصی Vercel Blob و بررسی metadata/signature/checksum
+- `modules/documents`: validation، schema و orchestration اسناد
 - `components/`: رابط کاربری؛ بدون query مستقیم دیتابیس
 - `i18n/dictionaries`: تمام رشته‌های کاربرپسند fa/en
 
@@ -45,6 +48,8 @@ corepack pnpm dev
 - خطا normalize و به پیام امن تبدیل می‌شوند.
 - stringهای UI فقط از dictionaries خوانده می‌شوند.
 - رنگ، فاصله، radius و typography از design token می‌آیند.
+- فایل آپلودی دادهٔ untrusted است؛ extension، MIME، حجم و signature در client و سرور بررسی می‌شوند.
+- مسیر Blob فقط از جلسهٔ آپلود DB ساخته می‌شود؛ URL خام client هرگز به‌عنوان مسیر قابل اعتماد ذخیره نمی‌شود.
 - هر قابلیت جدید تست، build و مستندات متناظر دارد.
 
 ## دستورهای روزمره
