@@ -69,7 +69,7 @@
 - [x] لایهٔ متمرکز authorization و repositoryهای tenant-aware
 - [x] تست‌های cross-tenant برای project/document/conversation/API key
 - [x] اجرای migration، تست، build و مستندسازی
-- [ ] کامیت و پوش فاز دو
+- [x] کامیت و پوش فاز دو
 
 ### گزارش فاز دو — ۲۰۲۶/۱۱/۳۰ (۱۴۰۵/۰۹/۰۹)
 
@@ -81,6 +81,7 @@
 - `format:check`، `lint`، `typecheck`، ۲۵ تست واحد، ۷ تست integration روی PostgreSQL واقعی، ۵ تست Playwright و build Production موفق بودند.
 - migration از دیتابیس خام نیز جداگانه اجرا شد و خروجی ۳۱ جدول و pgvector نسخهٔ ۰٫۸٫۷ تأیید شد.
 - هیچ Secret واقعی، دادهٔ mock production یا ادعای استقرار روی دامنه ثبت نشد؛ استقرار production در فاز دوازده انجام می‌شود.
+- انتشار فاز دو با کامیت `cb49d4b` و پوش موفق روی `origin/main` ثبت شد.
 
 ## فاز سه — ذخیره‌سازی و مدیریت اسناد
 
